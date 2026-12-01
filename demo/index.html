@@ -228,10 +228,8 @@ nav#tabs.hide{display:none}
 <div class="viewer" id="viewer"><img id="vimg" alt="Foto ampliada"><button class="x" id="vx" aria-label="Fechar">×</button></div>
 <input type="file" id="fin" accept="image/*" multiple hidden>
 
-<script>window.DEMO=true;</script>
-<script src="local-claude.js"></script>
-<script src="demo-seed.js"></script>
 <script>
+const RES=p=>window.mcRes?window.mcRes(p):p;
 const $=s=>document.querySelector(s);
 const fmtR=v=>'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
 const fmtQ=v=>(Math.round((v||0)*100)/100).toLocaleString('pt-BR');
@@ -340,7 +338,7 @@ function autoAlerts(p){
   return a;
 }
 
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;init();connect()});
+fetch(RES('data.json')).then(r=>r.json()).then(d=>{D=d;init();connect()});
 setTimeout(()=>{const sp=$('#splash');if(sp)sp.remove()},6000);
 
 function init(){setTimeout(()=>{const sp=$('#splash');if(sp){sp.classList.add('off');setTimeout(()=>sp.remove(),400)}},500);
@@ -1004,17 +1002,17 @@ function croquiSVG(c,thumb,imgs,compact){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${thumb?'width="100%" style="display:block;background:#fff"':`width="${W}" height="${H}"`} font-family="Arial, Helvetica, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><text x="20" y="36" font-size="20" font-weight="bold">Croqui – ${esc(c.cod)} · Est. ${fmtEst(c.i,c.f)}</text>${g}${cb}</svg>`;
 }
 // ---------- imagens do croqui: recorte do projeto + foto de campo ----------
-let PRMAP=null;fetch('pr/map.json').then(r=>r.json()).then(m=>PRMAP=m).catch(()=>{});
+let PRMAP=null;fetch(RES('pr/map.json')).then(r=>r.json()).then(m=>PRMAP=m).catch(()=>{});
 const croqImgCache={};
 const croqKey=c=>`${c.i}|${c.f}|${c.fotoAsset||''}`;
-function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+function loadImg(src){return new Promise((res,rej)=>{const im=new Image();if(/^https?:/.test(src))im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=rej;im.src=src})}
 async function projCrop(e){
-  if(!PRMAP)try{PRMAP=await (await fetch('pr/map.json')).json()}catch(x){return null}
+  if(!PRMAP)try{PRMAP=await (await fetch(RES('pr/map.json'))).json()}catch(x){return null}
   let best=null;PRMAP.forEach(m=>{const a=m.ticks[0][1],b=m.ticks[m.ticks.length-1][1];if(e>=a-2&&e<=b+2){const d=Math.min(e-a,b-e);if(!best||d>best.d)best={m,d}}});
   if(!best)return null;const m=best.m,T=m.ticks;
   let k=0;while(k<T.length-2&&e>T[k+1][1])k++;const [xa,sa]=T[k],[xb,sb]=T[k+1],xpt=xa+(e-sa)*(xb-xa)/(sb-sa),ppe=(xb-xa)/(sb-sa);
   const sc=m.w/(m.x1-m.x0),cx=(xpt-m.x0)*sc,half=Math.max(8*ppe*sc,400);
-  const im=await loadImg(m.file),sx=Math.max(0,cx-half),sw=Math.min(m.w,cx+half)-sx;
+  const im=await loadImg(RES(m.file)),sx=Math.max(0,cx-half),sw=Math.min(m.w,cx+half)-sx;
   const cv=document.createElement('canvas');cv.width=Math.round(sw);cv.height=m.h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,sx,0,sw,m.h,0,0,sw,m.h);
   const lx=cx-sx;g.strokeStyle='#c8412f';g.lineWidth=3;g.setLineDash([10,7]);g.beginPath();g.moveTo(lx,0);g.lineTo(lx,cv.height);g.stroke();
   g.setLineDash([]);g.fillStyle='#c8412f';g.font='bold 22px Arial';const lab='Est. '+fmtEst(Math.floor(e),Math.round((e%1)*20*100)/100);const tw=g.measureText(lab).width;g.fillStyle='rgba(255,255,255,.9)';g.fillRect(lx+6,4,tw+10,28);g.fillStyle='#c8412f';g.fillText(lab,lx+11,26);
@@ -1154,7 +1152,7 @@ async function gerarRelatorio(){
 // ================= CROQUIS NO MODELO "pontos com pendência" =================
 const NAVY=[31,58,95],BLUE=[47,111,176],ORG=[192,80,43],ORGBG=[253,227,211],GRY=[107,113,108];
 async function projCrops(e){
-  if(!PRMAP)try{PRMAP=await (await fetch('pr/map.json')).json()}catch(x){return []}
+  if(!PRMAP)try{PRMAP=await (await fetch(RES('pr/map.json'))).json()}catch(x){return []}
   const pages=PRMAP.filter(m=>{const a=m.ticks[0][1],b=m.ticks[m.ticks.length-1][1];return e>=a-3&&e<=b+3}).sort((x,y)=>{const d=m=>Math.min(e-m.ticks[0][1],m.ticks[m.ticks.length-1][1]-e);return d(y)-d(x)});
   const out=[];for(const m of pages.slice(0,2)){const c=await cropPage(m,e);if(c)out.push(c)}
   return out.slice(0,(out[0]&&Math.min(e-pages[0].ticks[0][1],pages[0].ticks[pages[0].ticks.length-1][1]-e)>4)?1:2);
@@ -1162,7 +1160,7 @@ async function projCrops(e){
 async function cropPage(m,e){
   const T=m.ticks;let k=0;while(k<T.length-2&&e>T[k+1][1])k++;const [xa,sa]=T[k],[xb,sb]=T[k+1],xpt=xa+(e-sa)*(xb-xa)/(sb-sa),ppe=(xb-xa)/(sb-sa);
   const sc=m.w/(m.x1-m.x0),cx=(xpt-m.x0)*sc,half=Math.max(9*ppe*sc,420);
-  const im=await loadImg(m.file),sx=Math.max(0,Math.min(m.w-2*half,cx-half)),sw=Math.min(m.w-sx,2*half);
+  const im=await loadImg(RES(m.file)),sx=Math.max(0,Math.min(m.w-2*half,cx-half)),sw=Math.min(m.w-sx,2*half);
   const cv=document.createElement('canvas');cv.width=Math.round(sw);cv.height=m.h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,sx,0,sw,m.h,0,0,sw,m.h);
   const lx=cx-sx;if(lx>=0&&lx<=cv.width){g.strokeStyle='#c8412f';g.lineWidth=3;g.setLineDash([10,7]);g.beginPath();g.moveTo(lx,0);g.lineTo(lx,cv.height);g.stroke();g.setLineDash([])}
   return {d:cv.toDataURL('image/jpeg',.85),w:cv.width,h:cv.height,page:m.page};
@@ -1290,7 +1288,7 @@ function drawLin(){
   el.querySelectorAll('.seg[data-lk] button').forEach(b=>b.onclick=()=>{const id=b.parentNode.dataset.lk,k='l'+id,cur=(field[k]||{}).s,v=cur===b.dataset.v?'':b.dataset.v;setField(k,{s:v,src:'manual'});
     b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.v===v);x.setAttribute('aria-pressed',x.dataset.v===v)});const pq=el.querySelector(`.pq[data-lk="${id}"]`);if(pq)pq.style.display=v==='S'?'':'none'});
   el.querySelectorAll('.pq[data-lk] input').forEach(i=>i.onchange=()=>setField('l'+i.parentNode.dataset.lk,{q:Math.max(0,+i.value||0)}));
-  el.querySelectorAll('[data-ver]').forEach(b=>b.onclick=async()=>{const t=T.find(x=>x.id===b.dataset.ver);b.textContent='carregando…';try{const MM=PRMAP||await (await fetch('pr/map.json')).json();const m=MM.find(x=>x.page===t.pg&&t.a>=x.ticks[0][1]-3&&t.a<=x.ticks[x.ticks.length-1][1]+3)||MM.find(x=>x.page===t.pg)||null;const c=m?await cropPage(m,(t.a+t.b)/2):null;if(c){$('#vimg').src=c.d;$('#viewer').classList.add('on')}else toast('Sem recorte para esse trecho.')}catch(e){toast('Não consegui abrir o recorte.')}b.textContent='🗺️ ver no projeto'});
+  el.querySelectorAll('[data-ver]').forEach(b=>b.onclick=async()=>{const t=T.find(x=>x.id===b.dataset.ver);b.textContent='carregando…';try{const MM=PRMAP||await (await fetch(RES('pr/map.json'))).json();const m=MM.find(x=>x.page===t.pg&&t.a>=x.ticks[0][1]-3&&t.a<=x.ticks[x.ticks.length-1][1]+3)||MM.find(x=>x.page===t.pg)||null;const c=m?await cropPage(m,(t.a+t.b)/2):null;if(c){$('#vimg').src=c.d;$('#viewer').classList.add('on')}else toast('Sem recorte para esse trecho.')}catch(e){toast('Não consegui abrir o recorte.')}b.textContent='🗺️ ver no projeto'});
 }
 
 function drawGal(){

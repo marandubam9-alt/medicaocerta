@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administração · MediçãoCERTA</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script src="lib/supabase.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="top"><div class="w">
+  <a class="marca" href="./"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="13" fill="#14365c"/><path d="M13 49 V17 L31.5 39" fill="none" stroke="#fff" stroke-width="7.5"/><path d="M28.8 36.2 L31.5 39 L52 14.5" fill="none" stroke="#2fae6a" stroke-width="7.5"/></svg><span>Medição<b>CERTA</b></span></a>
+  <div class="quem"><a href="./">Obras</a></div>
+</div></div>
+<main>
+  <h1>Administração</h1>
+  <p class="muted" style="margin-top:6px">Empresas clientes, quem entra em cada uma e as obras de cada empresa.</p>
+  <p class="msg" id="m" role="status"></p>
+
+  <h2>Nova empresa</h2>
+  <form class="caixa" id="f-emp" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+    <div style="flex:1 1 260px"><label for="en" style="margin-top:0">Nome da empresa</label><input id="en" required></div>
+    <button class="btn btn-v" type="submit">Criar empresa</button>
+  </form>
+
+  <div id="emps"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sb=supabase.createClient(MC_CFG.url,MC_CFG.chave);
+const msg=(t,tipo)=>{const m=$('#m');m.textContent=t;m.className='msg '+(tipo||'');if(t)m.scrollIntoView({block:'nearest'})};
+let EMP=[];
+async function carrega(){
+  const [{data:es},{data:os},{data:ms}]=await Promise.all([
+    sb.from('empresas').select('*').order('criado_em'),
+    sb.from('obras').select('*').order('criado_em'),
+    sb.from('membros').select('empresa_id,user_id,papel,perfis:user_id(nome,email)')]);
+  EMP=es||[];
+  $('#emps').innerHTML=EMP.map(e=>{const obs=(os||[]).filter(o=>o.empresa_id===e.id),mb=(ms||[]).filter(m=>m.empresa_id===e.id);
+    return `<h2>${esc(e.nome)}</h2><div class="caixa">
+    <b>Pessoas</b>
+    ${mb.length?`<table style="margin-top:8px"><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th></th></tr>${mb.map(m=>`<tr><td>${esc(m.perfis&&m.perfis.nome)}</td><td>${esc(m.perfis&&m.perfis.email)}</td><td>${m.papel==='admin'?'administrador':'campo'}</td><td><button class="link" style="margin:0" data-rm="${e.id}|${m.user_id}">tirar</button></td></tr>`).join('')}</table>`:'<p class="muted">Ninguém ainda.</p>'}
+    <form class="grade" data-mb="${e.id}" style="margin-top:8px;align-items:end">
+      <div><label>E-mail da pessoa</label><input name="em" type="email" required></div>
+      <div><label>Papel</label><select name="pp"><option value="campo">Campo (marca e fotografa)</option><option value="admin">Administrador da empresa</option></select></div>
+      <div><button class="btn btn-l w100" type="submit">Adicionar pessoa</button></div>
+    </form>
+    <p class="muted" style="font-size:14px;margin-top:6px">A pessoa precisa criar a conta primeiro em <b>${esc(location.href.replace(/admin\.html.*$/,''))}</b>.</p>
+    <b style="display:block;margin-top:22px">Obras</b>
+    ${obs.length?`<table style="margin-top:8px"><tr><th>Obra</th><th>Plano</th><th>Situação</th><th>Arquivos</th></tr>${obs.map(o=>`<tr><td><b>${esc(o.nome)}</b><br><span class="muted">${esc(o.contrato)}</span></td>
+      <td><select data-pl="${o.id}" aria-label="Plano de ${esc(o.nome)}"><option value="campo" ${o.plano==='campo'?'selected':''}>Campo</option><option value="profissional" ${o.plano==='profissional'?'selected':''}>Profissional</option></select></td>
+      <td><button class="btn ${o.ativa?'btn-l':'btn-v'}" data-at="${o.id}|${o.ativa?0:1}">${o.ativa?'Suspender':'Liberar'}</button></td>
+      <td><label class="btn btn-l" style="margin:0;font-weight:600">Enviar pasta da obra<input type="file" data-up="${o.id}" webkitdirectory multiple hidden></label><div class="muted" style="font-size:13px" id="up-${o.id}"></div></td></tr>`).join('')}</table>`:'<p class="muted">Nenhuma obra ainda.</p>'}
+    <form class="grade" data-ob="${e.id}" style="margin-top:8px;align-items:end">
+      <div><label>Nome da obra</label><input name="no" placeholder="ES-475 Castelo–Fruteiras" required></div>
+      <div><label>Contrato</label><input name="ct" placeholder="Contrato 007/2014"></div>
+      <div><button class="btn btn-l w100" type="submit">Criar obra</button></div>
+    </form></div>`}).join('');
+  ligar()}
+function ligar(){
+  document.querySelectorAll('form[data-mb]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const {data,error}=await sb.rpc('adicionar_membro',{empresa:f.dataset.mb,email_pessoa:f.em.value,papel_pessoa:f.pp.value});
+    if(error||data!=='ok')return msg(error?error.message:'Não adicionado: '+data,'erro');msg('Pessoa adicionada.','ok');carrega()});
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const [e,u]=b.dataset.rm.split('|');if(!confirm('Tirar essa pessoa da empresa?'))return;
+    const {error}=await sb.from('membros').delete().match({empresa_id:e,user_id:u});if(error)return msg(error.message,'erro');carrega()});
+  document.querySelectorAll('form[data-ob]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('obras').insert({empresa_id:f.dataset.ob,nome:f.no.value.trim(),contrato:f.ct.value.trim()});
+    if(error)return msg(error.message,'erro');msg('Obra criada. Agora envie a pasta da obra.','ok');carrega()});
+  document.querySelectorAll('[data-pl]').forEach(s=>s.onchange=async()=>{const {error}=await sb.from('obras').update({plano:s.value}).eq('id',s.dataset.pl);msg(error?error.message:'Plano alterado.',error?'erro':'ok')});
+  document.querySelectorAll('[data-at]').forEach(b=>b.onclick=async()=>{const [id,v]=b.dataset.at.split('|');const {error}=await sb.from('obras').update({ativa:v==='1'}).eq('id',id);if(error)return msg(error.message,'erro');carrega()});
+  document.querySelectorAll('[data-up]').forEach(inp=>inp.onchange=async()=>{const id=inp.dataset.up,fs=[...inp.files],out=$('#up-'+id);
+    const rel=f=>(f.webkitRelativePath||f.name).split('/').slice(1).join('/')||f.name;
+    const usa=fs.filter(f=>{const r=rel(f);return r==='app.html'||r==='data.json'||/^pr\/[^/]+$/.test(r)});
+    if(!usa.some(f=>rel(f)==='app.html')||!usa.some(f=>rel(f)==='data.json'))return msg('A pasta precisa ter app.html, data.json e a pasta pr.','erro');
+    let n=0,err=0;for(const f of usa){out.textContent=`enviando ${++n} de ${usa.length}…`;
+      const {error}=await sb.storage.from('obras').upload(id+'/'+rel(f),f,{upsert:true,contentType:f.type||(rel(f).endsWith('.json')?'application/json':rel(f).endsWith('.html')?'text/html':'image/jpeg')});if(error)err++}
+    out.textContent=err?`${err} arquivo(s) com erro`:`${usa.length} arquivos enviados`;msg(err?'Alguns arquivos não subiram. Tente de novo.':'Pasta da obra enviada.',err?'erro':'ok')});
+}
+$('#f-emp').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('empresas').insert({nome:$('#en').value.trim()});if(error)return msg(error.message,'erro');$('#en').value='';msg('Empresa criada.','ok');carrega()};
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return location.replace('./?volta='+encodeURIComponent(location.href));
+  const {data:sup}=await sb.from('superadmins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+  if(!sup){document.querySelector('main').innerHTML='<h1>Administração</h1><p class="caixa">Essa área é só do administrador do MediçãoCERTA. <a href="./">Voltar às obras</a></p>';return}
+  carrega()})();
+</script>
+</body>
+</html>

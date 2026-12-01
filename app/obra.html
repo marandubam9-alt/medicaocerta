@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abrindo a obra · MediçãoCERTA</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script src="lib/supabase.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<main><p id="st" role="status" style="margin-top:30vh;text-align:center" class="muted">Abrindo a obra…</p></main>
+<script>
+(async()=>{
+const st=t=>document.getElementById('st').innerHTML=t;
+try{
+  const sb=supabase.createClient(MC_CFG.url,MC_CFG.chave);
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.replace('./?volta='+encodeURIComponent(location.href));return}
+  const id=new URLSearchParams(location.search).get('o');
+  const {data:obra}=await sb.from('obras').select('*').eq('id',id).maybeSingle();
+  if(!obra||!obra.ativa){st('Essa obra não está disponível para você. <a href="./">Voltar às obras</a>');return}
+  // arquivos da obra: app.html, data.json e recortes do projeto (pr/)
+  const B=sb.storage.from('obras'),arqs=[];
+  const lista=async pre=>{const {data}=await B.list(pre,{limit:1000});(data||[]).forEach(f=>{if(f.id)arqs.push(pre+'/'+f.name)})};
+  await Promise.all([lista(id),lista(id+'/pr')]);
+  if(!arqs.includes(id+'/app.html')){st('Essa obra ainda está sendo montada. <a href="./">Voltar às obras</a>');return}
+  const urls={};
+  for(let i=0;i<arqs.length;i+=100){const {data}=await B.createSignedUrls(arqs.slice(i,i+100),7*86400);(data||[]).forEach(x=>{if(x.signedUrl){urls[x.path]=x.signedUrl;urls[x.path.slice(id.length+1)]=x.signedUrl}})}
+  window.MC={sb,obra,user:session.user,urls};
+  let html=await (await fetch(urls['app.html'],{cache:'no-store'})).text();
+  const base=location.href.replace(/[^/]*$/,'');
+  const add=`<script>window.MC_OBRA=true<\/script><script src="${base}supa-claude.js"><\/script>
+<style>.mc-volta{position:fixed;top:10px;right:12px;z-index:30;font:600 14px Barlow,system-ui,sans-serif;background:#14365c;color:#fff;padding:8px 12px;border-radius:6px;text-decoration:none}</style>`;
+  const i=html.indexOf('<script>\nconst RES');
+  if(i<0)throw new Error('app.html fora do padrão');
+  html=html.slice(0,i)+add+html.slice(i);
+  html=html.replace('</body>',`<a class="mc-volta" href="${base}">Obras</a></body>`);
+  document.open();document.write(html);document.close();
+}catch(e){console.error(e);st('Não consegui abrir a obra. Verifique a internet e <a href="">tente de novo</a>.')}
+})();
+</script>
+</body>
+</html>

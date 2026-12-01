@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · MediçãoCERTA</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo-180.png">
+<link rel="stylesheet" href="app.css">
+<script src="lib/supabase.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="top"><div class="w">
+  <a class="marca" href="../"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="13" fill="#14365c"/><path d="M13 49 V17 L31.5 39" fill="none" stroke="#fff" stroke-width="7.5"/><path d="M28.8 36.2 L31.5 39 L52 14.5" fill="none" stroke="#2fae6a" stroke-width="7.5"/></svg><span>Medição<b>CERTA</b></span></a>
+  <div class="quem" id="quem" hidden></div>
+</div></div>
+<main>
+  <!-- entrar / criar conta -->
+  <section id="v-entrar" class="entrar" hidden>
+    <h1>Entrar</h1>
+    <div class="caixa">
+      <div class="abas" role="tablist">
+        <button role="tab" id="t-entrar" class="on" aria-selected="true">Entrar</button>
+        <button role="tab" id="t-criar" aria-selected="false">Criar conta</button>
+      </div>
+      <form id="f-entrar">
+        <label for="e1">E-mail</label><input id="e1" type="email" autocomplete="email" required>
+        <label for="s1">Senha</label><input id="s1" type="password" autocomplete="current-password" required>
+        <button class="btn btn-v w100" type="submit">Entrar</button>
+        <button class="link" type="button" id="esqueci">Esqueci a senha</button>
+      </form>
+      <form id="f-criar" hidden>
+        <label for="n2">Seu nome</label><input id="n2" autocomplete="name" required>
+        <label for="e2">E-mail</label><input id="e2" type="email" autocomplete="email" required>
+        <label for="s2">Senha (mínimo 8 caracteres)</label><input id="s2" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="btn btn-v w100" type="submit">Criar conta</button>
+        <p class="muted" style="font-size:14px;margin:12px 0 0">Depois de criar a conta, o administrador da sua empresa libera as obras para você. Ao criar a conta você concorda com a <a href="../privacidade.html">política de privacidade</a>.</p>
+      </form>
+      <p class="msg" id="m-entrar" role="status"></p>
+    </div>
+  </section>
+
+  <!-- nova senha (link do e-mail) -->
+  <section id="v-senha" class="entrar" hidden>
+    <h1>Nova senha</h1>
+    <form class="caixa" id="f-senha">
+      <label for="s3">Nova senha (mínimo 8 caracteres)</label><input id="s3" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="btn btn-v w100" type="submit">Salvar nova senha</button>
+      <p class="msg" id="m-senha" role="status"></p>
+    </form>
+  </section>
+
+  <!-- obras -->
+  <section id="v-obras" hidden>
+    <h1>Suas obras</h1>
+    <div id="lista"></div>
+  </section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const ok=window.MC_CFG&&!/COLE_AQUI/.test(MC_CFG.url);
+const sb=ok?supabase.createClient(MC_CFG.url,MC_CFG.chave):null;
+const mostra=v=>['entrar','senha','obras'].forEach(k=>$('#v-'+k).hidden=k!==v);
+const msg=(el,t,tipo)=>{el.textContent=t;el.className='msg '+(tipo||'')};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const traduz=e=>{const m=(e&&e.message)||'';if(/Invalid login/i.test(m))return 'E-mail ou senha errados.';if(/already registered/i.test(m))return 'Já existe uma conta com esse e-mail. Use “Entrar”.';if(/Email not confirmed/i.test(m))return 'Confirme o e-mail pelo link que enviamos e depois entre.';if(/Password should/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres.';return 'Não deu certo: '+m};
+function abas(qual){['entrar','criar'].forEach(k=>{$('#t-'+k).classList.toggle('on',k===qual);$('#t-'+k).setAttribute('aria-selected',k===qual);$('#f-'+k).hidden=k!==qual});msg($('#m-entrar'),'')}
+$('#t-entrar').onclick=()=>abas('entrar');$('#t-criar').onclick=()=>abas('criar');
+const ocupado=(f,on)=>f.querySelectorAll('button[type=submit]').forEach(b=>b.disabled=on);
+$('#f-entrar').onsubmit=async e=>{e.preventDefault();const f=e.target;ocupado(f,true);
+  const {error}=await sb.auth.signInWithPassword({email:$('#e1').value.trim(),password:$('#s1').value});ocupado(f,false);
+  if(error)return msg($('#m-entrar'),traduz(error),'erro');inicio()};
+$('#f-criar').onsubmit=async e=>{e.preventDefault();const f=e.target;ocupado(f,true);
+  const {data,error}=await sb.auth.signUp({email:$('#e2').value.trim(),password:$('#s2').value,options:{data:{nome:$('#n2').value.trim()},emailRedirectTo:location.href.split('#')[0]}});ocupado(f,false);
+  if(error)return msg($('#m-entrar'),traduz(error),'erro');
+  if(data.session)return inicio();
+  msg($('#m-entrar'),'Conta criada. Abra o e-mail que enviamos e toque no link para confirmar.','ok')};
+$('#esqueci').onclick=async()=>{const em=$('#e1').value.trim();if(!em)return msg($('#m-entrar'),'Digite seu e-mail acima e toque de novo em “Esqueci a senha”.','erro');
+  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});
+  msg($('#m-entrar'),error?traduz(error):'Se esse e-mail tiver conta, chega um link para criar nova senha.',error?'erro':'ok')};
+$('#f-senha').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:$('#s3').value});
+  if(error)return msg($('#m-senha'),traduz(error),'erro');msg($('#m-senha'),'Senha trocada.','ok');setTimeout(inicio,800)};
+async function sair(){await sb.auth.signOut();location.reload()}
+async function inicio(){
+  const {data:{session}}=await sb.auth.getSession();if(!session){$('#quem').hidden=true;return mostra('entrar')}
+  const volta=new URLSearchParams(location.search).get('volta');if(volta&&volta.startsWith(location.origin))return location.replace(volta);
+  const [{data:perfil},{data:sup},{data:obras,error}]=await Promise.all([
+    sb.from('perfis').select('nome,email').eq('user_id',session.user.id).maybeSingle(),
+    sb.from('superadmins').select('user_id').eq('user_id',session.user.id).maybeSingle(),
+    sb.from('obras').select('id,nome,contrato,ativa,plano,empresas(nome)').order('criado_em')]);
+  $('#quem').innerHTML=`<span>${esc((perfil&&perfil.nome)||session.user.email)}</span>${sup?'<a href="admin.html">Administração</a>':''}<button id="sair">Sair</button>`;$('#quem').hidden=false;$('#sair').onclick=sair;
+  mostra('obras');
+  if(error){$('#lista').innerHTML=`<div class="caixa msg erro">Não consegui carregar as obras: ${esc(error.message)}</div>`;return}
+  if(!obras.length){$('#lista').innerHTML=`<div class="caixa"><p>Nenhuma obra liberada para você ainda.</p><p class="muted" style="margin-top:8px">Peça ao administrador da sua empresa para adicionar o e-mail <b>${esc(session.user.email)}</b>.</p></div>`;return}
+  const g={};obras.forEach(o=>{const k=(o.empresas&&o.empresas.nome)||'';(g[k]=g[k]||[]).push(o)});
+  $('#lista').innerHTML=Object.entries(g).map(([emp,os])=>`${Object.keys(g).length>1?`<h2>${esc(emp)}</h2>`:''}<div class="caixa" style="padding:4px 18px"><ul class="obras">${os.map(o=>`<li><a href="${o.ativa?'obra.html?o='+o.id:'#'}" ${o.ativa?'':'aria-disabled="true"'}><span><span class="n">${esc(o.nome)}</span><br><span class="c">${esc(o.contrato||'')}${o.contrato?' · ':''}plano ${o.plano==='profissional'?'Profissional':'Campo'}</span></span>${o.ativa?'<span class="tag">abrir</span>':'<span class="tag off">suspensa</span>'}</a></li>`).join('')}</ul></div>`).join('');
+}
+if(!ok){mostra('entrar');msg($('#m-entrar'),'O sistema ainda não foi configurado (config.js).','erro')}
+else{
+  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')mostra('senha')});
+  if(/type=recovery/.test(location.hash))mostra('senha');else inicio();
+}
+</script>
+</body>
+</html>
