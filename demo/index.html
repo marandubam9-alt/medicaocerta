@@ -391,7 +391,7 @@ function drawDisc(){const el=$('#disc');if(!el||!D||!D.ff)return;
   const e=dsF.e.trim()?estN(dsF.e.includes('+')?dsF.e:dsF.e+'+0'):null,q=dsF.q.trim().toLowerCase();
   const cobre=(l)=>{if(e==null)return true;const a=l[0]+(l[1]||0)/20,b=l[2]!=null?l[2]+(l[3]||0)/20:a;return e>=Math.min(a,b)-0.5&&e<=Math.max(a,b)+0.5};
   let its=D.ff.itens.filter(i=>i.qc>0||i.qa>0);
-  its=e!=null?its.filter(i=>i.g!=='OBRAS DE ARTE CORRENTES E DRENAGEM'&&(D.disc[i.cod]||[]).some(cobre)):its.filter(i=>i.g===dsF.g);
+  its=e!=null?its.filter(i=>i.g!=='OBRAS DE ARTE CORRENTES E DRENAGEM'&&(D.disc[i.cod]||[]).some(cobre)):q?its.filter(i=>i.g!=='OBRAS DE ARTE CORRENTES E DRENAGEM'):its.filter(i=>i.g===dsF.g);
   if(q)its=its.filter(i=>i.cod.toLowerCase().includes(q)||i.s.toLowerCase().includes(q));
   const ex=c=>extras.filter(x=>x.cod===c);
   let h=`<div class="card" style="padding:10px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px"><input id="dse" inputmode="decimal" value="${esc(dsF.e)}" placeholder="Estaca (ex.: 120)" style="width:100%;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)"><input id="dsq" value="${esc(dsF.q)}" placeholder="Buscar serviço" style="width:100%;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)"></div>
@@ -653,7 +653,7 @@ function openP(id,ctx){LS.set('fru-ult',id);
   $('#panel').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k;const cur=(field[k]||{}).s;const v=cur===b.dataset.v?'':b.dataset.v;
     setField(k,{s:v,src:'manual'});b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.v===v);x.setAttribute('aria-pressed',x.dataset.v===v)});const pq=$('#panel').querySelector(`.pq[data-k="${k}"]`);if(pq)pq.style.display=v==='S'?'':'none';const ta=$('#panel').querySelector(`textarea[data-k="${k}"]`);if(ta){ta.placeholder=v==='X'?'Por que não precisa fazer? (ex.: terreno natural já protegido, fiscal dispensou)':'Observação de campo';if(v==='X'&&!ta.value)ta.focus()}});
   $('#panel').querySelectorAll('.tsel').forEach(sl=>sl.onchange=()=>{const k=sl.dataset.k,x=D.pend.find(z=>String(z.k)===k);setField(k,{cod:sl.value===x.cod?'':sl.value});logHist(k,'trocou o tipo executado',`${x.s} → ${TNOME[sl.value]||sl.value}`);setTimeout(()=>openP(openId),200)});
-  $('#panel').querySelectorAll('.pq input').forEach(i=>i.onchange=()=>setField(i.parentNode.dataset.k,{q:Math.max(0,+i.value||0)}));
+  $('#panel').querySelectorAll('.pq input').forEach(i=>i.onchange=()=>{const k=i.parentNode.dataset.k,v=Math.max(0,+i.value||0),x=D.pend.find(z=>String(z.k)===String(k));setField(k,{q:v});if(x&&v>x.q*1.001)toast(`Atenção: ${fmtQ(v)} é mais do que o projeto pede (${fmtQ(x.q)} ${x.u}). Confira a quantidade.`)});
   $('#panel').querySelectorAll('textarea').forEach(t=>t.oninput=()=>setField(t.dataset.k,{o:t.value}));
   refreshPanelFotos();
 }
@@ -726,7 +726,7 @@ async function addPhotos(id,files){
     try{await IDB.put(rec)}catch(e){storageOK=false}
     filaFotos.push(rec);updateWarn();refreshPanelFotos();
     if(salvarGaleria)salvarNoCelular(file,id,rec.at);
-    if(DB&&ASSETS&&navigator.onLine){toast('Enviando foto…');const ok=await enviarFoto(rec);toast(ok?'Foto salva na nuvem':'Sem sinal: foto guardada no celular, sobe depois');if(!ok){lastErr=true;updateWarn()}}
+    if(DB&&ASSETS&&navigator.onLine){toast(window.OFFLINE?'Salvando foto…':'Enviando foto…');const ok=await enviarFoto(rec);toast(ok?(window.OFFLINE?'Foto salva neste aparelho':'Foto salva na nuvem'):'Sem sinal: foto guardada no celular, sobe depois');if(!ok){lastErr=true;updateWarn()}}
     else toast('Foto guardada no celular. Sobe quando tiver sinal.');
   }
 }
