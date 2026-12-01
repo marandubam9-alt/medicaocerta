@@ -51,6 +51,8 @@ td.n,th.n{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:now
 .tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600;color:#fff}
 .t-ok{background:var(--ok)}.t-falta{background:var(--falta)}.t-sem{background:var(--sem)}.t-extra{background:var(--extra)}
 .muted{color:var(--mut)}
+.tabhelp{font-size:13px;line-height:1.45;color:var(--mut);margin:2px 4px 10px}
+@media(min-width:1200px){.sheet.on{background:transparent;pointer-events:none}.sheet .panel{pointer-events:auto;box-shadow:-8px 0 30px rgba(0,0,0,.14);border-left:1px solid var(--line)}body.pon main,body.pon header{max-width:none;margin:0 476px 0 0;padding-left:20px}body.pon .bnav{left:calc((100vw - 476px)/2)}}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20}
 .sheet.on{display:block}
 .panel{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--card);border-radius:16px 16px 0 0;padding:16px 14px 28px}
@@ -175,7 +177,7 @@ nav#tabs.hide{display:none}
 
   <section id="s-inicio" class="on"><div id="inic1"></div><div class="kpis" id="kpis"></div><div id="inic"></div></section>
 
-  <section id="s-mapa">
+  <section id="s-mapa"><p class="tabhelp">A rodovia em linha, estaca por estaca. Cada bolinha é um ponto de drenagem do projeto: toque para ver o que falta e marcar o que já foi feito.</p>
     <div class="card">
       <div class="legend">
         <span><i style="background:var(--sem)"></i>Sem medição no ponto</span>
@@ -192,15 +194,15 @@ nav#tabs.hide{display:none}
     <div class="card"><b>Pendência por trecho (1 km = 50 estacas)</b><div id="trechos" style="margin-top:8px"></div></div>
   </section>
 
-  <section id="s-disc"><div id="disc"></div></section>
-  <section id="s-diario"><div id="dic"></div></section>
-  <section id="s-ff"><div id="ffc"></div></section>
-  <section id="s-analise"><div id="anc"></div></section>
-  <section id="s-med"><div id="medc"></div></section>
-  <section id="s-lin"><div id="linc"></div></section>
-  <section id="s-urb"><div id="urbc"></div></section>
-  <section id="s-fotos"><div class="card"><div class="tot"><span id="fotot"></span></div><div id="gal" class="gal"></div></div></section>
-  <section id="s-pend">
+  <section id="s-disc"><p class="tabhelp">Os outros serviços do contrato (terraplenagem, pavimentação, sinalização…): busque por estaca ou pelo nome e veja o que já foi medido.</p><div id="disc"></div></section>
+  <section id="s-diario"><p class="tabhelp">Registro do dia: clima, equipe, equipamentos, atividades e ocorrências. Sai o RDO em PDF.</p><div id="dic"></div></section>
+  <section id="s-ff"><p class="tabhelp">O contrato inteiro por grupo e item: contratado, medido e saldo. Mostra o que passou do contratado.</p><div id="ffc"></div></section>
+  <section id="s-analise"><p class="tabhelp">Gere o relatório final em PDF, com croquis e fotos, pronto para a fiscalização.</p><div id="anc"></div></section>
+  <section id="s-med"><p class="tabhelp">A próxima medição montada com o que você marcou em campo, no modelo do órgão. Baixe em Excel e lance serviços fora do projeto.</p><div id="medc"></div></section>
+  <section id="s-lin"><p class="tabhelp">Sarjetas, meios-fios, valetas e drenos por trecho: quanto o projeto pede, quanto já foi medido e quanto falta.</p><div id="linc"></div></section>
+  <section id="s-urb"><p class="tabhelp">Rede de drenagem do trecho urbano, por poço de visita (PV): projeto × medido.</p><div id="urbc"></div></section>
+  <section id="s-fotos"><p class="tabhelp">Todas as fotos tiradas em campo, com data e local. Toque numa foto para abrir o ponto.</p><div class="card"><div class="tot"><span id="fotot"></span></div><div id="gal" class="gal"></div></div></section>
+  <section id="s-pend"><p class="tabhelp">Todos os itens do projeto, um por linha. Filtre por tipo ou situação e marque feito, não feito ou não precisa.</p>
     <div class="card">
       <div class="filters" id="pendf"></div>
       <div class="tot"><span id="pendtot"></span><span><button class="btn ghost" id="cp1">Copiar</button> <button class="btn" id="xl1" style="display:none">Baixar Excel</button></span></div>
@@ -209,10 +211,10 @@ nav#tabs.hide{display:none}
   </section>
 
   <section id="s-prio"><div class="card"><p class="muted" style="margin-top:0">Os 25 pontos com maior valor pendente. É o roteiro de vistoria sugerido.</p><div class="tw"><table id="priot"></table></div></div></section>
-  <section id="s-alertas"><div class="card" id="alc"></div></section>
+  <section id="s-alertas"><p class="tabhelp">Regras automáticas que apontam possível serviço esquecido ou medido errado.</p><div class="card" id="alc"></div></section>
   <section id="s-extra"><div class="card"><p class="muted" style="margin-top:0">Linhas da memória sem ponto correspondente no projeto. Precisam de croqui/as built.</p><div class="tot"><span id="extot"></span></div><div class="tw"><table id="ext"></table></div></div></section>
   <section id="s-saldo"><div class="card"><p class="muted" style="margin-top:0">O saldo do contrato comporta o que o projeto ainda pede?</p><div class="tw"><table id="saldot"></table></div></div></section>
-  <section id="s-sobre"><div class="card" id="sobre"></div></section>
+  <section id="s-sobre"><p class="tabhelp">Parecer técnico e notas sobre a conferência do projeto.</p><div class="card" id="sobre"></div></section>
 </main>
 
 <nav class="bnav" id="bnav" aria-label="Áreas do sistema">
@@ -646,7 +648,7 @@ function openP(id,ctx){LS.set('fru-ult',id);
       <textarea placeholder="${f.s==='X'?'Por que não precisa fazer? (ex.: terreno natural já protegido, fiscal dispensou)':'Observação de campo'}" data-k="${x.k}">${esc(f.o||'')}</textarea></div>`})}
   else h+='<p class="muted">Nenhuma pendência neste ponto.</p>';
   if(p.bprox)h+=`<h3 style="font-size:14px;margin:14px 0 4px">Medições próximas sem ponto no projeto</h3><p class="muted" style="font-size:12px">${esc(p.bprox)}</p>`;
-  $('#panel').innerHTML=h+navBar;$('#sheet').classList.add('on');if(!same)$('#panel').scrollTop=0;
+  $('#panel').innerHTML=h+navBar;$('#sheet').classList.add('on');document.body.classList.add('pon');if(!same)$('#panel').scrollTop=0;
   $('#panel').querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{if(b.dataset.nav!=='')openP(+b.dataset.nav)});
   if($('#addf'))$('#addf').onclick=()=>$('#fin').click();
   if($('#galt'))$('#galt').onchange=e=>{salvarGaleria=e.target.checked;LS.set('fru-galeria',salvarGaleria)};
@@ -659,7 +661,7 @@ function openP(id,ctx){LS.set('fru-ult',id);
 }
 function iaHtml(f){
   if(busy[f.id])return '<div class="ia"><span class="spin"></span> Claude está analisando a foto…</div>';
-  if(!f.ia)return SAMPLE&&canWrite?`<button class="btn ghost" data-an="${f.id}" style="margin-top:6px">Analisar com Claude</button>`:'';
+  if(!f.ia)return SAMPLE&&canWrite?`<button class="btn ghost" data-an="${f.id}" style="margin-top:6px">Analisar com Claude</button>`:(window.DEMO?'<p class="muted" style="font-size:11px;margin:4px 0 0">Na versão completa, cada foto é analisada automaticamente: o sistema diz o que aparece, o que conferir e sugere a marcação.</p>':'');
   const a=f.ia,li=arr=>arr&&arr.length?'<ul>'+arr.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'';
   const sug=(a.sugestoes||[]).filter(s=>D.pend.find(x=>String(x.k)===String(s.k)));
   return `<div class="ia"><b>Análise da foto</b>${a.resumo?`<div>${esc(a.resumo)}</div>`:''}
@@ -673,7 +675,7 @@ function refreshPanelFotos(){
   const el=$('#pfotos');if(!el)return;const fs=fotosDe(openId),qs=filaFotos.filter(r=>r.p===openId);
   (refreshPanelFotos._u||[]).forEach(u=>URL.revokeObjectURL(u));refreshPanelFotos._u=[];
   const qh=qs.map(r=>{const u=URL.createObjectURL(r.blob);refreshPanelFotos._u.push(u);return `<div class="ph" data-qimg="${r.qid}" data-u="${u}"><span class="qbadge">⏳ na fila</span><img src="${u}" alt="Foto na fila"><div>${fmtD(r.at)}${geoLink(r.geo)} <button class="chip" data-dq="${r.qid}" style="color:var(--sem)">🗑 apagar</button>${DL?` <button class="chip" data-gq="${r.qid}">⬇ celular</button>`:''}</div></div>`}).join('');
-  el.innerHTML=(fs.length||qs.length)?`<div class="thumbs">${qh}${fs.map(f=>`<div class="ph" data-img="${f.id}"><img src="${esc(f.url||'/_blob/'+f.asset)}" alt="Foto do ponto" loading="lazy"><div>${fmtD(f.at)}${f.geo?geoLink(f.geo):' <span class="muted" style="font-size:11px">sem GPS</span>'}${DB?` <button class="chip" data-df="${f.id}" style="color:var(--sem);border-color:color-mix(in srgb,var(--sem) 45%,transparent)">🗑 apagar</button>`:''}${DL?` <button class="chip" data-gf="${f.id}">⬇ celular</button>`:''}</div></div>`).join('')}</div>${qs.length?`<p style="font-size:12px;margin:4px 0;color:#b26a00">${qs.length} foto${qs.length>1?'s':''} guardada${qs.length>1?'s':''} neste celular, esperando sinal para subir.</p>`:''}`+fs.map(f=>`<div data-fid="${f.id}">${fs.length>1?`<div class="muted" style="font-size:12px;margin-top:8px">Foto de ${fmtD(f.at)}</div>`:''}${iaHtml(f)}</div>`).join('')
+  el.innerHTML=(fs.length||qs.length)?`<div class="thumbs">${qh}${fs.map(f=>`<div class="ph" data-img="${f.id}"><img src="${esc(f.url||'/_blob/'+f.asset)}" alt="Foto do ponto" loading="lazy"><div><span style="white-space:nowrap">${fmtD(f.at)}</span>${f.geo?geoLink(f.geo):' <span class="muted" style="font-size:11px;white-space:nowrap">sem GPS</span>'}<br>${DB?` <button class="chip" data-df="${f.id}" style="color:var(--sem);border-color:color-mix(in srgb,var(--sem) 45%,transparent)">🗑 apagar</button>`:''}${DL?` <button class="chip" data-gf="${f.id}">⬇ celular</button>`:''}</div></div>`).join('')}</div>${qs.length?`<p style="font-size:12px;margin:4px 0;color:#b26a00">${qs.length} foto${qs.length>1?'s':''} guardada${qs.length>1?'s':''} neste celular, esperando sinal para subir.</p>`:''}`+fs.map(f=>`<div data-fid="${f.id}">${fs.length>1?`<div class="muted" style="font-size:12px;margin-top:8px">Foto de ${fmtD(f.at)}</div>`:''}${iaHtml(f)}</div>`).join('')
     :'<p class="muted" style="font-size:13px;margin:4px 0">Nenhuma foto ainda.</p>';
   el.querySelectorAll('[data-img]').forEach(t=>t.onclick=e=>{if(e.target.closest('button'))return;const f=fotos.find(z=>z.id===t.dataset.img);$('#vimg').src=f.url||'/_blob/'+f.asset;$('#viewer').classList.add('on')});
   el.querySelectorAll('[data-qimg]').forEach(t=>t.onclick=e=>{if(e.target.closest('button'))return;$('#vimg').src=t.dataset.u;$('#viewer').classList.add('on')});
@@ -688,7 +690,7 @@ function refreshPanelFotos(){
 (()=>{let sx=null,sy=null;const pn=()=>$('#panel');document.addEventListener('touchstart',e=>{if(!pn()||!pn().contains(e.target)||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.closest('.thumbs,.tw'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(dy)&&navCtx&&openId!=null){const i=navCtx.ids.indexOf(openId),t=navCtx.ids[i+(dx<0?1:-1)];if(t!=null)openP(t)}},{passive:true});
  document.addEventListener('keydown',e=>{if(!$('#sheet').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=navCtx.ids.indexOf(openId),t=navCtx.ids[i+(e.key==='ArrowRight'?1:-1)];if(t!=null)openP(t)}else if(e.key==='Escape')closeP()})})();
-function closeP(){$('#sheet').classList.remove('on');openId=null;render()}
+function closeP(){$('#sheet').classList.remove('on');document.body.classList.remove('pon');openId=null;render()}
 
 // ---------- FOTOS ----------
 function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);
@@ -1193,7 +1195,6 @@ async function paginaPonto(doc,p,num,tot,nomeDe,rodape,xs){xs=xs||[];
   const sec=(t,txt,cor)=>{if(!txt)return;doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...(cor||NAVY));doc.text(pt(t),RX,yr);yr+=3.8;doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(40);const ls=doc.splitTextToSize(pt(txt),RW);doc.text(ls.slice(0,4),RX,yr);yr+=ls.slice(0,4).length*3.2+2.5};
   if(p.dev&&p.dev.length){const g={};p.dev.forEach(v=>(g[v.lado]=g[v.lado]||[]).push(v.c+(v.L?' '+qf(v.L)+'m':'')));sec('Dispositivos por lado (projeto)',['LE','TR','LD'].filter(k=>g[k]).map(k=>`${k}: ${g[k].join(', ')}`).join('   |   '))}
   sec('Medições em que houve lançamento',p.meds||'');
-  sec('Alerta escrito na memória',[p.balert,p.dalert].filter(Boolean).join(' | '),[160,40,30]);
   if(p.pdf)sec('Do PDF do projeto',p.pdf);
   // fotos reais
   let y=Math.max(yl,yr)+1;const vist=new Set(),fsAll=fotosDe(p.id).filter(f=>{const k=f.at||f.id;if(vist.has(k))return false;vist.add(k);return true}),fs=fsAll.slice(0,3);
@@ -1294,7 +1295,7 @@ function drawLin(){
 
 function drawGal(){
   $('#fotot').innerHTML=`<b>${fotos.length}</b> fotos em <b>${new Set(fotos.map(f=>f.p)).size}</b> pontos${ASSETS?' · para adicionar, abra um ponto no mapa':''}`;
-  $('#gal').innerHTML=fotos.length?fotos.map(f=>{const p=P(f.p);return `<div class="ph" data-id="${f.p}"><img src="${esc(f.url||'/_blob/'+f.asset)}" alt="Foto est. ${esc(p&&p.est)}" loading="lazy"><div><b class="mono">${esc(p&&p.est)}</b> · ${fmtD(f.at)}${geoLink(f.geo)}<br><span class="muted">${esc(f.ia&&f.ia.resumo?f.ia.resumo.slice(0,90):'sem análise')}</span></div></div>`}).join('')
+  $('#gal').innerHTML=fotos.length?fotos.map(f=>{const p=P(f.p);return `<div class="ph" data-id="${f.p}"><img src="${esc(f.url||'/_blob/'+f.asset)}" alt="Foto est. ${esc(p&&p.est)}" loading="lazy"><div><b class="mono">${esc(p&&p.est)}</b> · ${fmtD(f.at)}${geoLink(f.geo)}<br><span class="muted">${esc(f.ia&&f.ia.resumo?f.ia.resumo.slice(0,90):(window.DEMO?'análise automática da foto: na versão completa':'sem análise'))}</span></div></div>`}).join('')
     :'<p class="muted">Nenhuma foto ainda. Abra um ponto no mapa e toque em “Adicionar foto”.</p>';
   $('#gal').querySelectorAll('.ph').forEach(t=>t.onclick=()=>openP(+t.dataset.id,{ids:[...new Set(fotos.map(f=>f.p))],label:'fotos'}));
 }
