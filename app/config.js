@@ -1,2 +1,2 @@
-// Preencha com os dados do projeto no Supabase (Project Settings › API). A chave "anon" é pública por natureza.
-window.MC_CFG={url:'COLE_AQUI_A_PROJECT_URL',chave:'COLE_AQUI_A_ANON_KEY'};
+// Projeto Supabase do MediçãoCERTA. A chave "publishable" é pública por natureza (o acesso é controlado pelas regras do banco).
+window.MC_CFG={url:'https://sbrejfksvekcrcphgnxh.supabase.co',chave:'sb_publishable_y7G34Rfe8oA99ARhPOeoOQ_2wWSUgva'};
