@@ -34,6 +34,10 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const sb=supabase.createClient(MC_CFG.url,MC_CFG.chave);
 const msg=(t,tipo)=>{const m=$('#m');m.textContent=t;m.className='msg '+(tipo||'');if(t)m.scrollIntoView({block:'nearest'})};
 let EMP=[];
+const hoje=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const daqui=n=>{const d=new Date(Date.now()+n*864e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const br=d=>d.split('-').reverse().join('/');
+const prazo=o=>!o.liberada_ate?'<span class="tag">sem prazo</span>':o.liberada_ate<hoje()?`<span class="tag off">venceu em ${br(o.liberada_ate)}</span>`:`<span class="tag">teste até ${br(o.liberada_ate)}</span>`;
 async function carrega(){
   const [{data:es},{data:os},{data:ms}]=await Promise.all([
     sb.from('empresas').select('*').order('criado_em'),
@@ -51,14 +55,15 @@ async function carrega(){
     </form>
     <p class="muted" style="font-size:14px;margin-top:6px">A pessoa precisa criar a conta primeiro em <b>${esc(location.href.replace(/admin\.html.*$/,''))}</b>.</p>
     <b style="display:block;margin-top:22px">Obras</b>
-    ${obs.length?`<table style="margin-top:8px"><tr><th>Obra</th><th>Plano</th><th>Situação</th><th>Arquivos</th></tr>${obs.map(o=>`<tr><td><b>${esc(o.nome)}</b><br><span class="muted">${esc(o.contrato)}</span></td>
+    ${obs.length?`<table style="margin-top:8px"><tr><th>Obra</th><th>Plano</th><th>Situação</th><th>Liberada até</th><th>Arquivos</th></tr>${obs.map(o=>`<tr><td><b>${esc(o.nome)}</b><br><span class="muted">${esc(o.contrato)}</span></td>
       <td><select data-pl="${o.id}" aria-label="Plano de ${esc(o.nome)}"><option value="campo" ${o.plano==='campo'?'selected':''}>Campo</option><option value="profissional" ${o.plano==='profissional'?'selected':''}>Profissional</option></select></td>
       <td><button class="btn ${o.ativa?'btn-l':'btn-v'}" data-at="${o.id}|${o.ativa?0:1}">${o.ativa?'Suspender':'Liberar'}</button></td>
+      <td>${prazo(o)}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn btn-l" style="min-height:36px;padding:4px 10px" data-tg="${o.id}">30 dias grátis</button><button class="btn btn-l" style="min-height:36px;padding:4px 10px" data-pg="${o.id}">Pago, sem prazo</button></div></td>
       <td><label class="btn btn-l" style="margin:0;font-weight:600">Enviar pasta da obra<input type="file" data-up="${o.id}" webkitdirectory multiple hidden></label><div class="muted" style="font-size:13px" id="up-${o.id}"></div></td></tr>`).join('')}</table>`:'<p class="muted">Nenhuma obra ainda.</p>'}
     <form class="grade" data-ob="${e.id}" style="margin-top:8px;align-items:end">
       <div><label>Nome da obra</label><input name="no" placeholder="ES-475 Castelo–Fruteiras" required></div>
       <div><label>Contrato</label><input name="ct" placeholder="Contrato 007/2014"></div>
-      <div><button class="btn btn-l w100" type="submit">Criar obra</button></div>
+      <div><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" name="tg" checked style="width:auto;min-height:0"> Começar com 30 dias grátis</label><button class="btn btn-l w100" style="margin-top:6px" type="submit">Criar obra</button></div>
     </form></div>`}).join('');
   ligar()}
 function ligar(){
@@ -66,9 +71,11 @@ function ligar(){
     if(error||data!=='ok')return msg(error?error.message:'Não adicionado: '+data,'erro');msg('Pessoa adicionada.','ok');carrega()});
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const [e,u]=b.dataset.rm.split('|');if(!confirm('Tirar essa pessoa da empresa?'))return;
     const {error}=await sb.from('membros').delete().match({empresa_id:e,user_id:u});if(error)return msg(error.message,'erro');carrega()});
-  document.querySelectorAll('form[data-ob]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('obras').insert({empresa_id:f.dataset.ob,nome:f.no.value.trim(),contrato:f.ct.value.trim()});
+  document.querySelectorAll('form[data-ob]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('obras').insert({empresa_id:f.dataset.ob,nome:f.no.value.trim(),contrato:f.ct.value.trim(),liberada_ate:f.tg.checked?daqui(30):null});
     if(error)return msg(error.message,'erro');msg('Obra criada. Agora envie a pasta da obra.','ok');carrega()});
   document.querySelectorAll('[data-pl]').forEach(s=>s.onchange=async()=>{const {error}=await sb.from('obras').update({plano:s.value}).eq('id',s.dataset.pl);msg(error?error.message:'Plano alterado.',error?'erro':'ok')});
+  document.querySelectorAll('[data-tg]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('obras').update({liberada_ate:daqui(30),ativa:true}).eq('id',b.dataset.tg);if(error)return msg(error.message,'erro');msg('Teste grátis de 30 dias a partir de hoje.','ok');carrega()});
+  document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('obras').update({liberada_ate:null,ativa:true}).eq('id',b.dataset.pg);if(error)return msg(error.message,'erro');msg('Obra liberada sem prazo.','ok');carrega()});
   document.querySelectorAll('[data-at]').forEach(b=>b.onclick=async()=>{const [id,v]=b.dataset.at.split('|');const {error}=await sb.from('obras').update({ativa:v==='1'}).eq('id',id);if(error)return msg(error.message,'erro');carrega()});
   document.querySelectorAll('[data-up]').forEach(inp=>inp.onchange=async()=>{const id=inp.dataset.up,fs=[...inp.files],out=$('#up-'+id);
     const rel=f=>(f.webkitRelativePath||f.name).split('/').slice(1).join('/')||f.name;

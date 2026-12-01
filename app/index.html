@@ -89,13 +89,16 @@ async function inicio(){
   const [{data:perfil},{data:sup},{data:obras,error}]=await Promise.all([
     sb.from('perfis').select('nome,email').eq('user_id',session.user.id).maybeSingle(),
     sb.from('superadmins').select('user_id').eq('user_id',session.user.id).maybeSingle(),
-    sb.from('obras').select('id,nome,contrato,ativa,plano,empresas(nome)').order('criado_em')]);
+    sb.from('obras').select('id,nome,contrato,ativa,plano,liberada_ate,empresas(nome)').order('criado_em')]);
   $('#quem').innerHTML=`<span>${esc((perfil&&perfil.nome)||session.user.email)}</span>${sup?'<a href="admin.html">Administração</a>':''}<button id="sair">Sair</button>`;$('#quem').hidden=false;$('#sair').onclick=sair;
   mostra('obras');
   if(error){$('#lista').innerHTML=`<div class="caixa msg erro">Não consegui carregar as obras: ${esc(error.message)}</div>`;return}
   if(!obras.length){$('#lista').innerHTML=`<div class="caixa"><p>Nenhuma obra liberada para você ainda.</p><p class="muted" style="margin-top:8px">Peça ao administrador da sua empresa para adicionar o e-mail <b>${esc(session.user.email)}</b>.</p></div>`;return}
+  const hj=(()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)})(),br=d=>d.split('-').reverse().join('/');
+  obras.forEach(o=>{o.venceu=!!(o.liberada_ate&&o.liberada_ate<hj);o.abre=o.ativa&&!o.venceu});
+  const tag=o=>!o.ativa?'<span class="tag off">suspensa</span>':o.venceu?'<span class="tag off">teste acabou</span>':o.liberada_ate?`<span class="tag">teste grátis até ${br(o.liberada_ate)}</span>`:'<span class="tag">abrir</span>';
   const g={};obras.forEach(o=>{const k=(o.empresas&&o.empresas.nome)||'';(g[k]=g[k]||[]).push(o)});
-  $('#lista').innerHTML=Object.entries(g).map(([emp,os])=>`${Object.keys(g).length>1?`<h2>${esc(emp)}</h2>`:''}<div class="caixa" style="padding:4px 18px"><ul class="obras">${os.map(o=>`<li><a href="${o.ativa?'obra.html?o='+o.id:'#'}" ${o.ativa?'':'aria-disabled="true"'}><span><span class="n">${esc(o.nome)}</span><br><span class="c">${esc(o.contrato||'')}${o.contrato?' · ':''}plano ${o.plano==='profissional'?'Profissional':'Campo'}</span></span>${o.ativa?'<span class="tag">abrir</span>':'<span class="tag off">suspensa</span>'}</a></li>`).join('')}</ul></div>`).join('');
+  $('#lista').innerHTML=Object.entries(g).map(([emp,os])=>`${Object.keys(g).length>1?`<h2>${esc(emp)}</h2>`:''}<div class="caixa" style="padding:4px 18px"><ul class="obras">${os.map(o=>`<li><a href="${o.abre?'obra.html?o='+o.id:'../#preco'}"><span><span class="n">${esc(o.nome)}</span><br><span class="c">${esc(o.contrato||'')}${o.contrato?' · ':''}plano ${o.plano==='profissional'?'Profissional':'Campo'}</span></span>${tag(o)}</a>${o.venceu?'<p class="muted" style="font-size:14px;margin:0 4px 14px">O teste grátis terminou. Os dados continuam guardados: assine um plano para voltar a usar.</p>':''}</li>`).join('')}</ul></div>`).join('');
 }
 if(!ok){mostra('entrar');msg($('#m-entrar'),'O sistema ainda não foi configurado (config.js).','erro')}
 else{

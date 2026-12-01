@@ -29,6 +29,7 @@ create table if not exists public.obras(
   contrato text default '',
   plano text not null default 'campo' check (plano in ('campo','profissional')),
   ativa boolean not null default true,
+  liberada_ate date,
   criado_em timestamptz default now()
 );
 create table if not exists public.docs(
@@ -73,7 +74,8 @@ create or replace function public.membro_obra(o uuid) returns boolean
 language sql stable security definer set search_path=public as $$
   select e_super() or exists(
     select 1 from obras ob join membros m on m.empresa_id=ob.empresa_id
-    where ob.id=o and m.user_id=auth.uid() and ob.ativa) $$;
+    where ob.id=o and m.user_id=auth.uid() and ob.ativa
+      and (ob.liberada_ate is null or ob.liberada_ate >= (now() at time zone 'America/Sao_Paulo')::date)) $$;
 
 alter table public.perfis enable row level security;
 alter table public.superadmins enable row level security;
