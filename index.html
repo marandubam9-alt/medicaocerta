@@ -104,7 +104,9 @@ section{padding:96px 0}
 .plano.dest{border:2px solid var(--marinho)}
 .plano .preco{font-family:var(--cond);font-size:48px;font-weight:700;line-height:1}
 .plano .preco span{font-family:var(--corpo);font-size:16px;font-weight:500;color:var(--cinza)}
-.plano p{font-size:16px;color:var(--cinza)}
+.plano p{font-size:16px;color:var(--cinza);flex:1}.plano p.preco{flex:0 0 auto}
+.btn-l{border-color:#9aa6ae;color:var(--tinta);background:#fff}.btn-l:hover{border-color:var(--tinta)}
+.plano .btn{justify-content:center;margin-top:8px}
 .diag{margin-top:24px;background:#fff;border:2px dashed var(--verde);border-radius:8px;padding:28px;display:grid;grid-template-columns:1fr auto;gap:16px 32px;align-items:center}
 .diag h3{font-size:30px}
 .diag p{font-size:16px;color:var(--cinza);margin-top:8px;max-width:720px}
@@ -262,11 +264,13 @@ section{padding:96px 0}
         <h3>Campo</h3>
         <p class="preco">R$ 390 <span>por obra/mês</span></p>
         <p>Mapa e pontos do projeto, marcação em campo sem internet, fotos e memória da próxima medição. Até 3 usuários.</p>
+        <a class="btn btn-l assinar" data-plano="campo" href="https://wa.me/5562996531845?text=Quero%20assinar%20o%20plano%20Campo%20do%20Medi%C3%A7%C3%A3oCERTA">Assinar o Campo</a>
       </div>
       <div class="plano dest">
         <h3>Profissional</h3>
         <p class="preco">R$ 790 <span>por obra/mês</span></p>
         <p>Tudo do Campo, mais análise automática das fotos, itens lineares, relatório de croquis, físico-financeiro, diário de obra e usuários sem limite.</p>
+        <a class="btn btn-v assinar" data-plano="profissional" href="https://wa.me/5562996531845?text=Quero%20assinar%20o%20plano%20Profissional%20do%20Medi%C3%A7%C3%A3oCERTA">Assinar o Profissional</a>
       </div>
       <div class="plano">
         <h3>Implantação</h3>
@@ -290,6 +294,11 @@ section{padding:96px 0}
   </div>
 </footer>
 
+<script>
+// Links de assinatura do Mercado Pago. Enquanto estiverem vazios, os botões levam ao WhatsApp.
+const MP={campo:'',profissional:''};
+document.querySelectorAll('.assinar').forEach(a=>{const l=MP[a.dataset.plano];if(l){a.href=l;a.rel='noopener'}});
+</script>
 <script>
 (()=>{
   const NS='http://www.w3.org/2000/svg',el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
