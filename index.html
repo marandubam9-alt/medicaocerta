@@ -3,197 +3,308 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MediçãoCERTA · Conferência de medição de obra pública</title>
-<meta name="description" content="O MediçãoCERTA cruza o projeto, a memória de cálculo e o que foi feito em campo, estaca por estaca, e mostra quanto a sua obra ainda tem para medir.">
+<title>MediçãoCERTA · Conferência de medição de obra rodoviária</title>
+<meta name="description" content="O MediçãoCERTA cruza o projeto, a memória de cálculo e o que foi feito em campo, estaca por estaca, e mostra o que a sua obra ainda tem para medir.">
 <meta property="og:title" content="MediçãoCERTA">
-<meta property="og:description" content="Nenhum serviço executado fica fora da medição. Diagnóstico grátis de 20% da sua obra.">
+<meta property="og:description" content="Estaca por estaca, nenhum serviço executado fica fora da medição. Diagnóstico grátis de 20% da sua obra.">
 <meta property="og:image" content="logo-512.png">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="logo-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#ffffff}
-a{color:#14365c}a:hover{color:#0d2440}
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+:root{
+  --asfalto:#1d2226;--asfalto2:#272d32;--faixa:#f2b705;--marinho:#14365c;--verde:#2fae6a;--verde-esc:#1f7d4b;
+  --papel:#f3f5f4;--tinta:#17202a;--cinza:#5a6670;--linha:#d6dcdf;--branco:#fff;
+  --cond:'Barlow Condensed','Arial Narrow',sans-serif;--corpo:'Barlow',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--corpo);font-size:18px;line-height:1.55;color:var(--tinta);background:var(--papel)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--faixa);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:6px;font-weight:600;font-size:17px;text-decoration:none;border:2px solid transparent}
+.btn-v{background:var(--verde);color:#fff}.btn-v:hover{background:var(--verde-esc)}
+.btn-c{border-color:#59656f;color:#fff}.btn-c:hover{border-color:#fff}
+h1,h2,h3{font-family:var(--cond);font-weight:700;line-height:1.02;letter-spacing:-.005em;margin:0}
+h2{font-size:clamp(34px,4.6vw,52px)}
+h3{font-size:24px;font-weight:600}
+p{margin:0}
+
+/* ---------- topo ---------- */
+.top{background:var(--asfalto);color:#e9ecee;position:relative;overflow:hidden}
+.nav{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding:18px 0}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-family:var(--cond);font-size:26px;font-weight:600}
+.marca b{color:var(--verde)}
+.nav nav{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;font-size:16px}
+.nav nav a{text-decoration:none;color:#c3cbd1}.nav nav a:hover{color:#fff}
+.nav .btn{min-height:42px;padding:8px 16px;font-size:16px}
+.hero{padding:40px 0 0}
+.hero h1{font-size:clamp(46px,6.4vw,88px);color:#fff;max-width:22ch}
+.hero .sub{margin-top:22px;max-width:620px;font-size:20px;color:#c3cbd1}
+.hero .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+
+/* faixa da rodovia */
+.via{margin-top:44px;position:relative}
+.via svg{display:block;width:100%;height:auto}
+.achados{list-style:none;margin:0;padding:22px 0 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px}
+.achados li{border-left:3px solid #3a434a;padding:2px 0 2px 14px;color:#8d989f;transition:color .4s,border-color .4s}
+.achados li .e{font-family:var(--cond);font-size:22px;font-weight:600;color:#6d777e;transition:color .4s}
+.achados li .t{font-size:15px;line-height:1.4;display:block}
+.achados li.on{border-color:var(--faixa);color:#dde3e7}
+.achados li.on .e{color:#fff}
+.achados li.mais.on{border-color:#e98a3a}
+.contador{position:absolute;right:0;top:-6px;font-size:15px;color:#aab4ba}
+.contador b{font-family:var(--cond);font-size:30px;color:var(--faixa);font-weight:700;margin-right:6px}
+.mk{fill:#4a545b;transition:fill .4s}
+.mk.on{fill:var(--verde)}.mk.mais.on{fill:#e98a3a}
+.mkn{fill:#1d2226;font-family:var(--cond);font-weight:700;font-size:20px;text-anchor:middle;dominant-baseline:central;opacity:0;transition:opacity .4s}
+.mk.on+.mkn{opacity:1}
+
+/* ---------- seções ---------- */
+section{padding:96px 0}
+.lead{margin-top:16px;max-width:640px;font-size:19px;color:var(--cinza)}
+.passos{list-style:none;padding:0;margin:48px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px}
+.passos li{position:relative;padding-top:56px}
+.passos li::before{content:counter(p);counter-increment:p;position:absolute;top:0;left:0;font-family:var(--cond);font-size:52px;font-weight:700;color:var(--marinho);line-height:1}
+.passos{counter-reset:p}
+.passos h3{margin-bottom:8px}
+.passos p{color:var(--cinza);font-size:17px}
+
+.casos{background:#fff;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.caso{display:grid;grid-template-columns:200px 1fr 1fr;gap:20px 40px;padding:32px 0;border-top:1px solid var(--linha);align-items:start}
+.caso:first-of-type{margin-top:40px}
+.caso .est{font-family:var(--cond);font-size:30px;font-weight:600;color:var(--marinho);line-height:1.1}
+.caso .est small{display:block;font-family:var(--corpo);font-size:14px;font-weight:500;color:var(--cinza);margin-top:6px}
+.caso dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:16px}
+.caso dt{color:var(--cinza)}.caso dd{margin:0}
+.caso .faz{font-size:17px}
+.caso .faz strong{display:block;font-family:var(--cond);font-size:22px;font-weight:600;margin-bottom:4px}
+.caso .faz.mais strong{color:#b4560f}.caso .faz.falta strong{color:var(--verde-esc)}
+.nota{margin-top:28px;font-size:15px;color:var(--cinza)}
+
+.recursos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 56px;margin-top:40px}
+.recursos div{padding:20px 0;border-top:2px solid var(--tinta)}
+.recursos h3{font-size:22px;margin-bottom:6px}
+.recursos p{color:var(--cinza);font-size:16px}
+
+.origem{background:var(--marinho);color:#e6edf4}
+.origem .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:40px;align-items:center}
+.origem h2{color:#fff}
+.origem p{font-size:19px;color:#c9d6e3}
+.origem blockquote{margin:0;font-family:var(--cond);font-size:clamp(28px,3.2vw,38px);font-weight:600;line-height:1.15;color:#fff;border-left:4px solid var(--faixa);padding-left:24px}
+
+.planos{margin-top:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.plano{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.plano.dest{border:2px solid var(--marinho)}
+.plano .preco{font-family:var(--cond);font-size:48px;font-weight:700;line-height:1}
+.plano .preco span{font-family:var(--corpo);font-size:16px;font-weight:500;color:var(--cinza)}
+.plano p{font-size:16px;color:var(--cinza)}
+.diag{margin-top:24px;background:#fff;border:2px dashed var(--verde);border-radius:8px;padding:28px;display:grid;grid-template-columns:1fr auto;gap:16px 32px;align-items:center}
+.diag h3{font-size:30px}
+.diag p{font-size:16px;color:var(--cinza);margin-top:8px;max-width:720px}
+
+.fim{background:var(--asfalto);color:#e9ecee;padding:80px 0 40px}
+.fim h2{color:#fff;max-width:16ch}
+.fim .ct{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:28px;align-items:center;font-size:18px}
+.fim .ct a{color:#fff}
+.fim small{display:block;margin-top:64px;color:#7f8a91;font-size:14px}
+
+@media(max-width:760px){
+  body{font-size:17px}
+  section{padding:72px 0}
+  .caso{grid-template-columns:1fr;gap:14px}
+  .diag{grid-template-columns:1fr}
+  .contador{position:static;margin-bottom:10px}
+  .nav nav a:not(.btn){display:none}
+  .mk{r:34px}.mkn{font-size:42px}#tlab text{font-size:38px}#ticks{stroke-width:4}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
-<style>html{scroll-behavior:smooth}</style>
 </head>
 <body>
-<div style="font-family: Inter, system-ui, sans-serif; color: #15202b; background: #ffffff">
 
-<header style="background: #14365c; color: #ffffff">
-<div style="max-width: 1180px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
-<a href="#topo" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #ffffff">
-<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#1b4775"></rect><g stroke="#7fb3dd" stroke-width="2.5" stroke-linecap="round"><line x1="14" y1="47" x2="14" y2="53"></line><line x1="23" y1="49" x2="23" y2="53"></line><line x1="32" y1="47" x2="32" y2="53"></line><line x1="41" y1="49" x2="41" y2="53"></line><line x1="50" y1="47" x2="50" y2="53"></line><line x1="12" y1="53" x2="52" y2="53"></line></g><path d="M17 29 L27 39 L47 17" fill="none" stroke="#3ccf7f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 500">Medição<b style="color: #3ccf7f; font-weight: 700">CERTA</b></span>
-</a>
-<nav style="display: flex; flex-wrap: wrap; gap: 22px; align-items: center; font-size: 15px">
-<a href="#como" style="color: #cfe0f0; text-decoration: none">Como funciona</a>
-<a href="#exemplos" style="color: #cfe0f0; text-decoration: none">Exemplos</a>
-<a href="#recursos" style="color: #cfe0f0; text-decoration: none">Recursos</a>
-<a href="#preco" style="color: #cfe0f0; text-decoration: none">Preço</a>
-<a href="demo/" style="background: #2fae6a; color: #ffffff; text-decoration: none; padding: 11px 18px; border-radius: 10px; font-weight: 600">Ver demonstração</a>
-</nav>
+<div class="top">
+  <div class="wrap">
+    <div class="nav">
+      <a class="marca" href="#" aria-label="MediçãoCERTA, início">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#14365c"/><g stroke="#7fb3dd" stroke-width="2.5" stroke-linecap="round"><line x1="14" y1="47" x2="14" y2="53"/><line x1="23" y1="49" x2="23" y2="53"/><line x1="32" y1="47" x2="32" y2="53"/><line x1="41" y1="49" x2="41" y2="53"/><line x1="50" y1="47" x2="50" y2="53"/><line x1="12" y1="53" x2="52" y2="53"/></g><path d="M17 29 L27 39 L47 17" fill="none" stroke="#3ccf7f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Medição<b>CERTA</b></span>
+      </a>
+      <nav aria-label="Seções">
+        <a href="#como">Como funciona</a>
+        <a href="#exemplos">Exemplos</a>
+        <a href="#preco">Preço</a>
+        <a class="btn btn-v" href="demo/">Abrir a demonstração</a>
+      </nav>
+    </div>
+
+    <div class="hero">
+      <h1>Estaca por estaca, nada fica fora da medição.</h1>
+      <p class="sub">O MediçãoCERTA confere o projeto, a memória de cálculo e o que foi feito em campo, e mostra o que a sua obra rodoviária já executou e ainda não recebeu.</p>
+      <div class="acoes">
+        <a class="btn btn-v" href="demo/">Abrir a demonstração</a>
+        <a class="btn btn-c" href="https://wa.me/5562996531845?text=Quero%20o%20diagn%C3%B3stico%20gr%C3%A1tis%20do%20Medi%C3%A7%C3%A3oCERTA">Pedir diagnóstico grátis</a>
+      </div>
+
+      <div class="via">
+        <p class="contador" aria-live="polite"><b id="nAch">0</b>achados neste trecho de exemplo</p>
+        <svg viewBox="0 0 1200 190" role="img" aria-label="Trecho de rodovia de exemplo, da estaca 0 à 60, sendo conferido; cinco serviços são encontrados ao longo do caminho.">
+          <defs><linearGradient id="scan" x1="0" x2="1"><stop offset="0" stop-color="#2fae6a" stop-opacity="0"/><stop offset="1" stop-color="#2fae6a" stop-opacity=".35"/></linearGradient></defs>
+          <rect x="0" y="58" width="1200" height="74" fill="#2c3338"/>
+          <rect x="0" y="58" width="1200" height="3" fill="#e9ecee" opacity=".55"/>
+          <rect x="0" y="129" width="1200" height="3" fill="#e9ecee" opacity=".55"/>
+          <g fill="#f2b705"><rect x="0" y="93" width="1200" height="2.5"/><rect x="0" y="98" width="1200" height="2.5"/></g>
+          <g id="ticks" stroke="#6f7a81" stroke-width="2"></g>
+          <g id="tlab" fill="#8d989f" font-family="Barlow Condensed, sans-serif" font-size="18" text-anchor="middle"></g>
+          <rect id="scanr" x="-120" y="40" width="120" height="110" fill="url(#scan)"/>
+          <rect id="scanl" x="-3" y="40" width="3" height="110" fill="#2fae6a"/>
+          <g id="mks"></g>
+        </svg>
+        <ol class="achados" id="lista">
+          <li data-x="170"><span class="e">Est. 8+10 · LD</span><span class="t">Descida em calha executada, 6,20 m, fora da memória</span></li>
+          <li data-x="400" ><span class="e">Est. 20+00 · LE</span><span class="t">Entrada d’água que é saída: trocar o código</span></li>
+          <li data-x="610"><span class="e">Est. 30+10 · TR</span><span class="t">Bueiro com 4 m de corpo e berço sem medir</span></li>
+          <li data-x="840" class="mais"><span class="e">Est. 42+00 · LE</span><span class="t">Descida medida 17,40 m a mais do que existe</span></li>
+          <li data-x="1050"><span class="e">Est. 52+10 · LD</span><span class="t">Sarjeta com 118 m sem lançamento</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div id="topo" style="max-width: 1180px; margin: 0 auto; padding: 56px 24px 88px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
-<div style="flex: 1 1 460px; min-width: 0">
-<p style="margin: 0 0 16px; color: #8fc3a6; font-size: 15px; font-weight: 600">Conferência de medição de obra pública</p>
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 52px; line-height: 1.05; font-weight: 700; text-wrap: balance">Nenhum serviço executado fica fora da medição.</h1>
-<p style="margin: 22px 0 0; font-size: 19px; line-height: 1.55; color: #d6e3f0; max-width: 560px">O MediçãoCERTA cruza o projeto, a memória de cálculo e o que foi feito em campo, estaca por estaca, e mostra quanto a sua obra ainda tem para medir.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px">
-<a href="demo/" style="background: #2fae6a; color: #ffffff; text-decoration: none; padding: 15px 24px; border-radius: 12px; font-weight: 600; font-size: 16px">Abrir a demonstração</a>
-<a href="https://wa.me/5562996531845?text=Quero%20o%20diagn%C3%B3stico%20gr%C3%A1tis%20do%20Medi%C3%A7%C3%A3oCERTA" style="border: 1.5px solid #7fb3dd; color: #ffffff; text-decoration: none; padding: 14px 22px; border-radius: 12px; font-weight: 600; font-size: 16px">Falar com a gente</a>
-</div>
-</div>
-
-<div style="flex: 1 1 380px; min-width: 0; display: flex; justify-content: center">
-<div style="width: 340px; max-width: 100%; background: #f6f8fb; color: #15202b; border-radius: 28px; padding: 18px; box-shadow: 0 30px 60px rgba(0,0,0,0.35); border: 8px solid #0d2440">
-<div style="display: flex; justify-content: space-between; align-items: baseline">
-<span style="font-size: 12px; color: #5b6b7a">Ponto 41 · LD</span>
-<span style="font-size: 12px; color: #1d7a4a; background: #dff3e8; padding: 3px 8px; border-radius: 999px">salvo no celular</span>
-</div>
-<p style="margin: 6px 0 2px; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700">Est. 148+06,40</p>
-<p style="margin: 0 0 14px; font-size: 13px; color: #5b6b7a">Descida d’água · projeto pede degraus</p>
-<div style="background: #ffffff; border-radius: 14px; padding: 14px; border: 1px solid #dfe5ec">
-<p style="margin: 0; font-size: 14px; font-weight: 600">Executado como</p>
-<p style="margin: 4px 0 10px; font-size: 15px; color: #1d7a4a; font-weight: 600">Descida em calha DSA-01</p>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 12px; text-align: center">
-<span style="background: #2fae6a; color: #ffffff; border-radius: 10px; padding: 10px 4px; font-weight: 600">Feito</span>
-<span style="border: 1.5px solid #e3a7a0; color: #b3392b; border-radius: 10px; padding: 9px 4px; font-weight: 600">Não feito</span>
-<span style="border: 1.5px solid #c5cbd2; color: #5b6b7a; border-radius: 10px; padding: 9px 4px; font-weight: 600">Não precisa</span>
-</div>
-<div style="display: flex; justify-content: space-between; margin-top: 12px; font-size: 14px">
-<span style="color: #5b6b7a">Quantidade feita</span><b>6,20 m</b>
-</div>
-</div>
-<div style="margin-top: 12px; background: #14365c; color: #ffffff; border-radius: 14px; padding: 14px">
-<p style="margin: 0; font-size: 12px; color: #a9c4de">Vai para a próxima medição</p>
-<p style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">+ 6,20 m de DSA-01</p>
-</div>
-<p style="margin: 10px 0 0; font-size: 11px; color: #7a8896; text-align: center">Exemplo da obra de demonstração</p>
-</div>
-</div>
-</div>
-</header>
-
-<section id="como" style="max-width: 1180px; margin: 0 auto; padding: 80px 24px 40px">
-<h2 style="margin: 0 0 10px; font-family: 'Space Grotesk', sans-serif; font-size: 38px; line-height: 1.1">Do projeto à medição em três passos</h2>
-<p style="margin: 0 0 36px; font-size: 17px; color: #4a5866; max-width: 640px">Feito para obra rodoviária: estaca, lado, código do órgão e memória de cálculo no modelo que a fiscalização já usa.</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
-<div style="border: 1px solid #dfe5ec; border-radius: 16px; padding: 24px">
-<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; color: #2fae6a; font-weight: 700">1</p>
-<h3 style="margin: 6px 0 8px; font-size: 20px">Carregue a obra</h3>
-<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4a5866">O projeto executivo e a planilha da última medição viram pontos no mapa da rodovia, com o que o projeto pede e o que já foi medido em cada estaca.</p>
-</div>
-<div style="border: 1px solid #dfe5ec; border-radius: 16px; padding: 24px">
-<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; color: #2fae6a; font-weight: 700">2</p>
-<h3 style="margin: 6px 0 8px; font-size: 20px">Confira em campo</h3>
-<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4a5866">No celular, marque feito, não feito ou não precisa, tire a foto e anote a quantidade. Funciona sem sinal e sincroniza quando a internet volta.</p>
-</div>
-<div style="border: 1px solid #dfe5ec; border-radius: 16px; padding: 24px">
-<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; color: #2fae6a; font-weight: 700">3</p>
-<h3 style="margin: 6px 0 8px; font-size: 20px">Leve para a medição</h3>
-<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4a5866">A memória da próxima medição sai pronta em Excel, no modelo do órgão, com o relatório de croquis e fotos para a fiscalização.</p>
-</div>
-</div>
+<main>
+<section id="como">
+  <div class="wrap">
+    <h2>Do projeto à medição em três passos</h2>
+    <p class="lead">Feito para obra rodoviária: estaca, lado, código do órgão e memória de cálculo no modelo que a fiscalização já usa.</p>
+    <ol class="passos">
+      <li><h3>Carregue a obra</h3><p>O projeto executivo e a planilha da última medição viram pontos ao longo da rodovia, com o que o projeto pede e o que já foi medido em cada estaca.</p></li>
+      <li><h3>Confira em campo</h3><p>No celular, marque feito, não feito ou não precisa, tire a foto e anote a quantidade. Funciona sem sinal e guarda tudo até a internet voltar.</p></li>
+      <li><h3>Leve para a medição</h3><p>A memória da próxima medição sai pronta em Excel, no modelo do órgão, com o relatório de croquis e fotos para a fiscalização.</p></li>
+    </ol>
+  </div>
 </section>
 
-<section id="exemplos" style="max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px">
-<h2 style="margin: 0 0 10px; font-family: 'Space Grotesk', sans-serif; font-size: 38px; line-height: 1.1">Exemplos do que o sistema encontra</h2>
-<p style="margin: 0 0 32px; font-size: 17px; color: #4a5866; max-width: 680px">Situações comuns em obra rodoviária, mostradas na obra de demonstração. Os dados são fictícios; os tipos de problema são os que aparecem na medição de verdade.</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px">
-<div style="border: 1px solid #dfe5ec; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
-<span style="align-self: flex-start; font-size: 12px; font-weight: 600; color: #145c37; background: #dff3e8; padding: 4px 10px; border-radius: 999px">Falta medir</span>
-<h3 style="margin: 0; font-size: 19px; line-height: 1.3">Descida feita em calha, projeto pedia degraus</h3>
-<div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Onde</span><span style="flex: 1 1 auto; min-width: 0">Est. 148+06,40 LD</span></div><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Projeto</span><span style="flex: 1 1 auto; min-width: 0">10 m de descida em degraus</span></div><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Memória</span><span style="flex: 1 1 auto; min-width: 0">nada lançado</span></div><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Campo</span><span style="flex: 1 1 auto; min-width: 0">6,20 m de descida em calha, com foto</span></div>
-<div style="margin-top: auto; background: #f3f6f9; border-radius: 10px; padding: 12px; font-size: 15px; line-height: 1.45"><b>O que o sistema faz:</b> lança 6,20 m no código da calha, com o preço da calha, e não no de degraus.</div>
-</div><div style="border: 1px solid #dfe5ec; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
-<span style="align-self: flex-start; font-size: 12px; font-weight: 600; color: #145c37; background: #dff3e8; padding: 4px 10px; border-radius: 999px">Falta medir</span>
-<h3 style="margin: 0; font-size: 19px; line-height: 1.3">Bueiro com corpo a menos</h3>
-<div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Onde</span><span style="flex: 1 1 auto; min-width: 0">Est. 302+10,00</span></div><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Projeto</span><span style="flex: 1 1 auto; min-width: 0">17 m de corpo e berço Ø0,80</span></div><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Memória</span><span style="flex: 1 1 auto; min-width: 0">13 m medidos</span></div><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Campo</span><span style="flex: 1 1 auto; min-width: 0">17 m executados</span></div>
-<div style="margin-top: auto; background: #f3f6f9; border-radius: 10px; padding: 12px; font-size: 15px; line-height: 1.45"><b>O que o sistema faz:</b> mostra os 4 m de corpo e os 4 m de berço que faltam e coloca na memória da próxima medição.</div>
-</div><div style="border: 1px solid #dfe5ec; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
-<span style="align-self: flex-start; font-size: 12px; font-weight: 600; color: #145c37; background: #dff3e8; padding: 4px 10px; border-radius: 999px">Código errado</span>
-<h3 style="margin: 0; font-size: 19px; line-height: 1.3">Entrada d’água que na verdade é saída</h3>
-<div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Onde</span><span style="flex: 1 1 auto; min-width: 0">Est. 212+03,15 LE</span></div><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Projeto</span><span style="flex: 1 1 auto; min-width: 0">entrada para descida d’água</span></div><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Memória</span><span style="flex: 1 1 auto; min-width: 0">nada lançado</span></div><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Campo</span><span style="flex: 1 1 auto; min-width: 0">a água sai do corte: é saída d’água</span></div>
-<div style="margin-top: auto; background: #f3f6f9; border-radius: 10px; padding: 12px; font-size: 15px; line-height: 1.45"><b>O que o sistema faz:</b> você troca em “Executado como” e o item vai para a memória com o código e o preço da saída.</div>
-</div><div style="border: 1px solid #dfe5ec; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
-<span style="align-self: flex-start; font-size: 12px; font-weight: 600; color: #8a4b00; background: #fbeedb; padding: 4px 10px; border-radius: 999px">Medido a mais</span>
-<h3 style="margin: 0; font-size: 19px; line-height: 1.3">Descida medida maior do que existe</h3>
-<div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Onde</span><span style="flex: 1 1 auto; min-width: 0">Est. 410+12,00</span></div><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Memória</span><span style="flex: 1 1 auto; min-width: 0">32,5 m de descida em degraus</span></div><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.45"><span style="flex: 0 0 92px; color: #5b6b7a">Campo</span><span style="flex: 1 1 auto; min-width: 0">duas calhas: 6,90 m e 8,20 m</span></div>
-<div style="margin-top: auto; background: #f3f6f9; border-radius: 10px; padding: 12px; font-size: 15px; line-height: 1.45"><b>O que o sistema faz:</b> aponta a diferença antes da fiscalização, para você corrigir o código e a quantidade.</div>
-</div>
-</div>
-<p style="margin: 24px 0 0; font-size: 15px; color: #4a5866">Em cada caso o sistema gera o croqui com o recorte do projeto e as fotos de campo, pronto para a fiscalização. <a href="demo/" style="font-weight: 600">Veja na demonstração</a>.</p>
+<section id="exemplos" class="casos">
+  <div class="wrap">
+    <h2>O que o sistema encontra</h2>
+    <p class="lead">Casos comuns em obra rodoviária, mostrados na obra de demonstração. As estacas são fictícias; os problemas são os de toda medição.</p>
+
+    <div class="caso">
+      <p class="est">148+06,40 LD<small>Descida d’água</small></p>
+      <dl><dt>Projeto</dt><dd>10 m de descida em degraus</dd><dt>Memória</dt><dd>nada lançado</dd><dt>Campo</dt><dd>6,20 m de descida em calha, com foto</dd></dl>
+      <p class="faz falta"><strong>Falta medir</strong>Lança 6,20 m no código e no preço da calha, e não no de degraus.</p>
+    </div>
+    <div class="caso">
+      <p class="est">302+10,00<small>Bueiro Ø0,80</small></p>
+      <dl><dt>Projeto</dt><dd>17 m de corpo e berço</dd><dt>Memória</dt><dd>13 m medidos</dd><dt>Campo</dt><dd>17 m executados</dd></dl>
+      <p class="faz falta"><strong>Falta medir</strong>Mostra os 4 m de corpo e os 4 m de berço e coloca na memória da próxima medição.</p>
+    </div>
+    <div class="caso">
+      <p class="est">212+03,15 LE<small>Entrada d’água</small></p>
+      <dl><dt>Projeto</dt><dd>entrada para descida d’água</dd><dt>Memória</dt><dd>nada lançado</dd><dt>Campo</dt><dd>a água sai do corte: é saída d’água</dd></dl>
+      <p class="faz falta"><strong>Código errado</strong>Você troca em “Executado como” e o item entra com o código e o preço da saída.</p>
+    </div>
+    <div class="caso">
+      <p class="est">410+12,00<small>Descida d’água</small></p>
+      <dl><dt>Memória</dt><dd>32,5 m de descida em degraus</dd><dt>Campo</dt><dd>duas calhas, de 6,90 m e 8,20 m</dd></dl>
+      <p class="faz mais"><strong>Medido a mais</strong>Aponta a diferença antes da fiscalização, para corrigir o código e a quantidade.</p>
+    </div>
+    <p class="nota">Em cada caso sai o croqui com o recorte do projeto e as fotos de campo. <a href="demo/">Veja na demonstração</a>.</p>
+  </div>
 </section>
 
-<section id="recursos" style="background: #f3f6f9">
-<div style="max-width: 1180px; margin: 0 auto; padding: 72px 24px">
-<h2 style="margin: 0 0 32px; font-family: 'Space Grotesk', sans-serif; font-size: 38px; line-height: 1.1">O que vem no sistema</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px">
-<div style="background: #ffffff; border-radius: 14px; padding: 20px; border: 1px solid #dfe5ec"><h3 style="margin: 0 0 6px; font-size: 17px">Conferência por estaca e lado</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4a5866">Projeto, memória e campo lado a lado, com o valor do que falta medir em cada ponto.</p></div>
-<div style="background: #ffffff; border-radius: 14px; padding: 20px; border: 1px solid #dfe5ec"><h3 style="margin: 0 0 6px; font-size: 17px">Executado diferente do projeto</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4a5866">Degrau que virou calha, entrada que virou saída: troque o tipo e o preço certo vai para a memória.</p></div>
-<div style="background: #ffffff; border-radius: 14px; padding: 20px; border: 1px solid #dfe5ec"><h3 style="margin: 0 0 6px; font-size: 17px">Sem internet no trecho</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4a5866">Instalado no celular, guarda marcações, fotos e diário até ter sinal de novo.</p></div>
-<div style="background: #ffffff; border-radius: 14px; padding: 20px; border: 1px solid #dfe5ec"><h3 style="margin: 0 0 6px; font-size: 17px">Foto com local e hora</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4a5866">Cada foto guarda onde e quando foi tirada, e uma análise automática aponta o que conferir.</p></div>
-<div style="background: #ffffff; border-radius: 14px; padding: 20px; border: 1px solid #dfe5ec"><h3 style="margin: 0 0 6px; font-size: 17px">Memória no modelo do órgão</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4a5866">Uma aba por código, estaca inicial e final, lado, acumulado e saldo do contrato.</p></div>
-<div style="background: #ffffff; border-radius: 14px; padding: 20px; border: 1px solid #dfe5ec"><h3 style="margin: 0 0 6px; font-size: 17px">Relatório de croquis</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4a5866">Um ponto por página, com recorte do projeto, quadro projeto × medido e as fotos reais.</p></div>
-<div style="background: #ffffff; border-radius: 14px; padding: 20px; border: 1px solid #dfe5ec"><h3 style="margin: 0 0 6px; font-size: 17px">Físico-financeiro</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4a5866">O contrato inteiro por grupo e item, com aviso do que passa do contratado.</p></div>
-<div style="background: #ffffff; border-radius: 14px; padding: 20px; border: 1px solid #dfe5ec"><h3 style="margin: 0 0 6px; font-size: 17px">Diário de obra</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4a5866">Clima, equipe, atividades e ocorrências do dia, com o RDO em PDF.</p></div>
-</div>
-</div>
+<section id="recursos">
+  <div class="wrap">
+    <h2>O que vem no sistema</h2>
+    <div class="recursos">
+      <div><h3>Conferência por estaca e lado</h3><p>Projeto, memória e campo lado a lado, com o valor do que falta medir em cada ponto.</p></div>
+      <div><h3>Executado diferente do projeto</h3><p>Degrau que virou calha, entrada que virou saída: troque o tipo e o preço certo vai para a memória.</p></div>
+      <div><h3>Sem internet no trecho</h3><p>Instalado no celular, guarda marcações, fotos e diário até ter sinal de novo.</p></div>
+      <div><h3>Foto com local e hora</h3><p>Cada foto guarda onde e quando foi tirada, e uma análise automática aponta o que conferir.</p></div>
+      <div><h3>Memória no modelo do órgão</h3><p>Uma aba por código, estaca inicial e final, lado, acumulado e saldo do contrato.</p></div>
+      <div><h3>Relatório de croquis</h3><p>Um ponto por página, com recorte do projeto, quadro projeto × medido e as fotos reais.</p></div>
+      <div><h3>Físico-financeiro</h3><p>O contrato inteiro por grupo e item, com aviso do que passa do contratado.</p></div>
+      <div><h3>Diário de obra</h3><p>Clima, equipe, atividades e ocorrências do dia, com o RDO em PDF.</p></div>
+    </div>
+  </div>
 </section>
 
-<section style="max-width: 1180px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
-<div style="flex: 1 1 420px; min-width: 0">
-<h2 style="margin: 0 0 14px; font-family: 'Space Grotesk', sans-serif; font-size: 38px; line-height: 1.1">Nasceu numa obra de verdade</h2>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4a5866">O MediçãoCERTA foi criado por quem faz medição de obra rodoviária. Na obra-piloto, a conferência por estaca encontrou descidas d’água, saídas e sarjetas executadas que ainda não estavam na memória de cálculo.</p>
-</div>
-<div style="flex: 1 1 360px; min-width: 0; background: #14365c; color: #ffffff; border-radius: 18px; padding: 28px">
-<p style="margin: 0 0 6px; color: #a9c4de; font-size: 14px">O que o sistema responde em cada estaca</p>
-<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.25; font-weight: 700">O que o projeto pede, o que já foi medido, o que foi feito em campo e quanto falta lançar.</p>
-</div>
+<section class="origem">
+  <div class="wrap">
+    <div>
+      <h2>Nasceu numa obra de verdade</h2>
+      <p style="margin-top:16px">Foi criado por quem faz medição de obra rodoviária. Na obra-piloto, a conferência por estaca encontrou descidas d’água, saídas e sarjetas executadas que ainda não estavam na memória de cálculo.</p>
+    </div>
+    <blockquote>O que o projeto pede, o que já foi medido, o que foi feito em campo e quanto falta lançar.</blockquote>
+  </div>
 </section>
 
-<section id="preco" style="background: #f3f6f9">
-<div style="max-width: 1180px; margin: 0 auto; padding: 72px 24px">
-<h2 style="margin: 0 0 8px; font-family: 'Space Grotesk', sans-serif; font-size: 38px; line-height: 1.1">Preço por obra ativa</h2>
-<p style="margin: 0 0 32px; font-size: 17px; color: #4a5866">Comece com um diagnóstico grátis de 20% da sua obra. Valores de lançamento.</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px">
-<div style="background: #ffffff; border-radius: 16px; padding: 26px; border: 1px solid #dfe5ec">
-<h3 style="margin: 0; font-size: 20px">Campo</h3>
-<p style="margin: 10px 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700">R$ 390<span style="font-size: 16px; font-weight: 500; color: #5b6b7a"> /obra/mês</span></p>
-<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4a5866">Mapa e pontos do projeto, marcação em campo sem internet, fotos e memória da próxima medição. Até 3 usuários.</p>
-</div>
-<div style="background: #14365c; color: #ffffff; border-radius: 16px; padding: 26px">
-<h3 style="margin: 0; font-size: 20px">Profissional</h3>
-<p style="margin: 10px 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700">R$ 790<span style="font-size: 16px; font-weight: 500; color: #a9c4de"> /obra/mês</span></p>
-<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #d6e3f0">Tudo do Campo, mais análise automática das fotos, itens lineares, relatório de croquis, físico-financeiro, diário de obra e usuários sem limite.</p>
-</div>
-<div style="background: #ffffff; border-radius: 16px; padding: 26px; border: 1px solid #dfe5ec">
-<h3 style="margin: 0; font-size: 20px">Implantação</h3>
-<p style="margin: 10px 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700">R$ 1.500<span style="font-size: 16px; font-weight: 500; color: #5b6b7a"> por obra</span></p>
-<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4a5866">Analisamos o projeto e a memória da última medição e montamos 100% dos pontos da sua obra. Pago uma vez.</p>
-<div style="margin-top: 16px; background: #dff3e8; border-radius: 12px; padding: 14px">
-<p style="margin: 0; font-size: 15px; font-weight: 600; color: #145c37">Diagnóstico grátis: 20% da obra</p>
-<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: #1f4a33">Mande o projeto e a última medição. Analisamos um trecho de estacas (20% da obra) e mostramos o que falta medir e quanto vale. Contratando, completamos os 100%. Um diagnóstico por empresa, resposta em até 24 horas úteis. Os arquivos são usados só para o diagnóstico e apagados se não houver contratação.</p>
-</div>
-</div>
-</div>
-</div>
+<section id="preco">
+  <div class="wrap">
+    <h2>Preço por obra ativa</h2>
+    <p class="lead">Valores de lançamento. Comece pelo diagnóstico grátis.</p>
+    <div class="diag">
+      <div>
+        <h3>Diagnóstico grátis de 20% da sua obra</h3>
+        <p>Mande o projeto e a última medição. Analisamos um trecho de estacas e mostramos o que falta medir e quanto vale, em até 24 horas úteis. Contratando, completamos os 100%. Um diagnóstico por empresa; os arquivos são usados só para isso e apagados se não houver contratação.</p>
+      </div>
+      <a class="btn btn-v" href="https://wa.me/5562996531845?text=Quero%20o%20diagn%C3%B3stico%20gr%C3%A1tis%20do%20Medi%C3%A7%C3%A3oCERTA">Pedir pelo WhatsApp</a>
+    </div>
+    <div class="planos">
+      <div class="plano">
+        <h3>Campo</h3>
+        <p class="preco">R$ 390 <span>por obra/mês</span></p>
+        <p>Mapa e pontos do projeto, marcação em campo sem internet, fotos e memória da próxima medição. Até 3 usuários.</p>
+      </div>
+      <div class="plano dest">
+        <h3>Profissional</h3>
+        <p class="preco">R$ 790 <span>por obra/mês</span></p>
+        <p>Tudo do Campo, mais análise automática das fotos, itens lineares, relatório de croquis, físico-financeiro, diário de obra e usuários sem limite.</p>
+      </div>
+      <div class="plano">
+        <h3>Implantação</h3>
+        <p class="preco">R$ 1.500 <span>por obra</span></p>
+        <p>Analisamos o projeto e a memória da última medição e montamos 100% dos pontos da sua obra. Pago uma vez.</p>
+      </div>
+    </div>
+  </div>
 </section>
+</main>
 
-<footer id="contato" style="background: #0d2440; color: #d6e3f0">
-<div style="max-width: 1180px; margin: 0 auto; padding: 56px 24px; display: flex; flex-wrap: wrap; gap: 28px; justify-content: space-between; align-items: center">
-<div style="flex: 1 1 380px; min-width: 0">
-<h2 style="margin: 0 0 8px; font-family: 'Space Grotesk', sans-serif; font-size: 32px; color: #ffffff">Peça o diagnóstico grátis da sua obra</h2>
-<p style="margin: 0; font-size: 16px">WhatsApp: <a href="https://wa.me/5562996531845" style="color: #ffffff">(62) 99653-1845</a> · E-mail: <a href="mailto:medicaocerta@hotmail.com" style="color: #ffffff">medicaocerta@hotmail.com</a></p>
-</div>
-<a href="demo/" style="background: #2fae6a; color: #ffffff; text-decoration: none; padding: 15px 24px; border-radius: 12px; font-weight: 600; font-size: 16px">Abrir a demonstração</a>
-</div>
-<p style="margin: 0; padding: 0 24px 28px; max-width: 1180px; margin-inline: auto; font-size: 13px; color: #8aa3bd">MediçãoCERTA · conferência de medição de obra pública</p>
+<footer class="fim">
+  <div class="wrap">
+    <h2>Peça o diagnóstico grátis da sua obra</h2>
+    <div class="ct">
+      <a class="btn btn-v" href="https://wa.me/5562996531845?text=Quero%20o%20diagn%C3%B3stico%20gr%C3%A1tis%20do%20Medi%C3%A7%C3%A3oCERTA">WhatsApp (62) 99653-1845</a>
+      <a href="mailto:medicaocerta@hotmail.com">medicaocerta@hotmail.com</a>
+      <a href="demo/">Abrir a demonstração</a>
+    </div>
+    <small>MediçãoCERTA, conferência de medição de obra rodoviária</small>
+  </div>
 </footer>
 
-</div>
+<script>
+(()=>{
+  const NS='http://www.w3.org/2000/svg',el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+  const T=document.getElementById('ticks'),L=document.getElementById('tlab');
+  for(let i=0;i<=60;i++){const x=10+i*(1180/60);T.appendChild(el('line',{x1:x,x2:x,y1:i%5?138:136,y2:i%5?146:154}));if(i%10===0){const t=el('text',{x,y:176});t.textContent=i;L.appendChild(t)}}
+  const lis=[...document.querySelectorAll('#lista li')],G=document.getElementById('mks'),mks=[];
+  lis.forEach((li,i)=>{const x=+li.dataset.x,lado=li.querySelector('.e').textContent.trim().slice(-2),y=lado==='LD'?64:lado==='LE'?126:95;
+    const c=el('circle',{cx:x,cy:y,r:16,class:'mk'+(li.classList.contains('mais')?' mais':'')}),n=el('text',{x,y,class:'mkn'});n.textContent=i+1;G.appendChild(c);G.appendChild(n);mks.push(c)});
+  const N=document.getElementById('nAch'),S1=document.getElementById('scanl'),S2=document.getElementById('scanr');
+  const marca=x=>{let k=0;lis.forEach((li,i)=>{const on=x>=+li.dataset.x;li.classList.toggle('on',on);mks[i].classList.toggle('on',on);if(on)k++});N.textContent=k};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){S1.setAttribute('x',1197);S2.setAttribute('x',1077);marca(1200);return}
+  const dur=7000;let t0=null;
+  const go=t=>{if(t0==null)t0=t;const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,1.6),x=e*1200;S1.setAttribute('x',x-3);S2.setAttribute('x',x-120);marca(x);if(p<1)requestAnimationFrame(go);else{S2.style.transition="opacity .8s";S2.style.opacity=0}};
+  setTimeout(()=>requestAnimationFrame(go),500);
+})();
+</script>
 </body>
 </html>
