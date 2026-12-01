@@ -22,6 +22,8 @@ try{
   const id=new URLSearchParams(location.search).get('o');
   const {data:obra}=await sb.from('obras').select('*').eq('id',id).maybeSingle();
   if(!obra||!obra.ativa){st('Essa obra não está disponível para você. <a href="./">Voltar às obras</a>');return}
+  const hj=(()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)})();
+  if(obra.liberada_ate&&obra.liberada_ate<hj){st('O teste grátis dessa obra terminou. Os dados continuam guardados. <a href="../#preco">Ver os planos</a> · <a href="./">Voltar às obras</a>');return}
   // arquivos da obra: app.html, data.json e recortes do projeto (pr/)
   const B=sb.storage.from('obras'),arqs=[];
   const lista=async pre=>{const {data}=await B.list(pre,{limit:1000});(data||[]).forEach(f=>{if(f.id)arqs.push(pre+'/'+f.name)})};
